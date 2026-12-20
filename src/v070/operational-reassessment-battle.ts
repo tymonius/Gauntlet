@@ -17,9 +17,9 @@ import {
 } from './battle-reveal-choices';
 import { resolveV070WitchcraftBattleEffectHandler } from './witchcraft-handler-resolver';
 import {
-  resolveV070Withdrawal,
   type PlayerId,
 } from './rules';
+import { resolveV070GameWithdrawal } from './battle-withdrawal';
 import { openV070BlockadeChoicesForPositionChange } from './movement-triggers';
 import { settleV070RefusedTermsWithoutWinner } from './diplomats';
 import { applyV070BlasphemyForBattleReveal } from './inquisition';
@@ -365,7 +365,7 @@ function withdrawFromBattle(
   }
 
   const previousPositions = { ...battle.positions };
-  state.battle = resolveV070Withdrawal(battle, [playerId]);
+  state.battle = resolveV070GameWithdrawal(state, battle, [playerId]);
   runtime.pendingOutcome = null;
   runtime.stage = 'aftermath';
   runtime.trainingGroundsRedrawResolved = true;

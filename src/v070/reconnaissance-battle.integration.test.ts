@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { currentCanonicalContent } from '../content/current-game';
 import { v070CanonicalContent } from '../content/v070';
 import {
   createV070StarterGame,
@@ -288,6 +289,55 @@ describe('v0.7.0 Reconnaissance battle integration', () => {
     expect(state.battle).toBeNull();
     expect(state.players.A.zones.graveyard).toContain(reconnaissance);
   });
+
+  test.each([true, false])(
+    'withdrawal draws only when Refuge is active (active: %s)',
+    (active) => {
+      let state = startBattle();
+      state.board[2].territoryId = 'territory-refuge';
+      state.board[2].blank = !active;
+      expect(currentCanonicalContent.territoriesById.get('territory-refuge')?.text)
+        .toBe('After a player Falls Back or withdraws to this Territory: +1 Card.');
+
+      const reconnaissance = inject(state, 'A', V070_RECONNAISSANCE_ID, 'refuge');
+      state = passTacticsAndReveal(setAndRevealGambits(state, reconnaissance));
+      const hand = [...state.players.A.zones.hand];
+      const nextCard = state.players.A.zones.drawPile[0];
+      expect(nextCard).toBeDefined();
+      const eventCount = state.events.length;
+
+      state = reduceV070BattleAction(state, {
+        type: 'resolve_reconnaissance_battle', playerId: 'A', withdraw: true,
+      });
+
+      expect(state.battle?.positions.A).toBe(2);
+      expect(state.players.A.zones.hand).toEqual(active ? [...hand, nextCard] : hand);
+      const refugeDraws = state.events.slice(eventCount)
+        .filter(({ payload }) =>
+          payload && typeof payload === 'object' && 'purpose' in payload
+          && payload.purpose === 'Refuge'
+        );
+      expect(refugeDraws).toEqual(active ? [
+        expect.objectContaining({
+          type: 'cards_drawn',
+          actor: 'A',
+          visibility: 'public',
+          payload: { count: 1, purpose: 'Refuge', reshuffles: 0, exhausted: false },
+        }),
+        expect.objectContaining({
+          type: 'drawn_card_identity',
+          actor: 'A',
+          visibility: 'A',
+          payload: { cardInstanceIds: [nextCard], purpose: 'Refuge' },
+        }),
+      ] : []);
+
+      state = reduceV070BattleAction(state, {
+        type: 'complete_aftermath', playerId: 'A',
+      });
+      expect(state.players.A.zones.hand).toEqual(active ? [...hand, nextCard] : hand);
+    },
+  );
 
   test('Tactic Reconnaissance lets its defender controller withdraw', () => {
     let state = setAndRevealGambits(startBattle());
