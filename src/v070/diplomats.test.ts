@@ -200,6 +200,51 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.events.some(event => event.type === 'cordiality_triggered')).toBe(true);
   });
 
+  test.each([
+    { refugePosition: 2, refugeDraws: ['A'] },
+    { refugePosition: 3, refugeDraws: [] },
+  ])('accepted Orderly Withdrawal during Onset with Refuge at $refugePosition', ({
+    refugePosition,
+    refugeDraws,
+  }) => {
+    let state = activeBattle();
+    state.board[refugePosition].territoryId = 'territory-refuge';
+    state.board[refugePosition].blank = false;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'orderly-withdrawal',
+    });
+    const defenderHand = [...state.players.B.zones.hand];
+    const defenderDraw = state.players.B.zones.drawPile[0];
+    const eventCount = state.events.length;
+
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'accept',
+    });
+
+    const events = state.events.slice(eventCount);
+    expect(events.filter(event =>
+      event.type === 'cards_drawn'
+      && event.payload && typeof event.payload === 'object'
+      && 'purpose' in event.payload && event.payload.purpose === 'Refuge'
+    ).map(event => event.actor)).toEqual(refugeDraws);
+    // The accepting defender draws from the Proposal itself.
+    expect(defenderDraw).toBeDefined();
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, defenderDraw]);
+    expect(state.players.A.position).toBe(2);
+    expect(state.players.B.position).toBe(3);
+    expect(state.battle).toBeNull();
+    expect(state.battleRuntime).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
+    expect(events.map(event => event.type)).not.toContain('gambit_set');
+    expect(events.map(event => event.type)).not.toContain('battle_outcome');
+    expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
+  });
+
   test('Open Channels refusal reveals the opponent Hand privately and grants +1 Reserve', () => {
     let state = activeBattle();
 
