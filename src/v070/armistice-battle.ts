@@ -4,7 +4,8 @@ import {
   appendV070Event,
   type V070GameState,
 } from './engine';
-import { resolveV070Withdrawal, type PlayerId } from './rules';
+import type { PlayerId } from './rules';
+import { resolveV070GameWithdrawal } from './battle-withdrawal';
 import type { V070BattleCardCommitment } from './battle-types';
 import { settleV070RefusedTermsWithoutWinner } from './diplomats';
 import { openV070BlockadeChoicesForPositionChange } from './movement-triggers';
@@ -97,7 +98,7 @@ export function registerV070ArmisticeBattleEffect(
     },
   });
 
-  state.battle = resolveV070Withdrawal(battle, [battle.attacker]);
+  state.battle = resolveV070GameWithdrawal(state, battle, [battle.attacker]);
   runtime.pendingOutcome = null;
   runtime.stage = 'aftermath';
   runtime.armisticeWithdrawalResolved = true;

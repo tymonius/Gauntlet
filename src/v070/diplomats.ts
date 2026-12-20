@@ -5,10 +5,10 @@ import {
 import {
   advanceV070TurnPhase,
   endV070OnsetWithoutBattle,
-  resolveV070Withdrawal,
   type PlayerId,
   type V070BattleOutcome,
 } from './rules';
+import { resolveV070GameWithdrawal } from './battle-withdrawal';
 import {
   V070GameActionError,
   appendV070Event,
@@ -18,10 +18,8 @@ import {
   clearV070AssetFaceState,
   isV070AssetActive,
 } from './asset-face-state';
-import {
-  completeV070RelentlessPursuitTransition,
-  drawV070Cards,
-} from './turn-engine';
+import { completeV070RelentlessPursuitTransition } from './turn-engine';
+import { drawIntoHand } from './card-draw';
 import { advanceV070FrontLine } from './front-line';
 import {
   V070_DEMILITARIZED_ZONE_ID,
@@ -1130,7 +1128,7 @@ function applyAcceptedWithdrawal(
   withdrawingPlayers: readonly PlayerId[],
 ): void {
   const battle = requireBattle(state);
-  const withdrawal = resolveV070Withdrawal(battle, withdrawingPlayers);
+  const withdrawal = resolveV070GameWithdrawal(state, battle, withdrawingPlayers);
   state.battle = endV070OnsetWithoutBattle(
     battle,
     'terms_accepted',
@@ -1773,35 +1771,7 @@ function endGameFromFrontLine(
   });
 }
 
-export function drawIntoHand(
-  state: V070GameState,
-  playerId: PlayerId,
-  count: number,
-  purpose: string,
-): void {
-  const result = drawV070Cards(state, playerId, count, purpose);
-  state.players[playerId].zones.hand.push(...result.drawn);
-
-  appendV070Event(state, {
-    type: 'cards_drawn',
-    actor: playerId,
-    visibility: 'public',
-    payload: {
-      count: result.drawn.length,
-      purpose,
-      reshuffles: result.reshuffles,
-      exhausted: result.exhausted,
-    },
-  });
-  if (result.drawn.length > 0) {
-    appendV070Event(state, {
-      type: 'drawn_card_identity',
-      actor: playerId,
-      visibility: playerId,
-      payload: { cardInstanceIds: [...result.drawn], purpose },
-    });
-  }
-}
+export { drawIntoHand } from './card-draw';
 
 function revealBothHands(state: V070GameState): void {
   appendV070Event(state, {

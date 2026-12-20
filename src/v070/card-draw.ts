@@ -61,3 +61,33 @@ export function drawV070Cards(
     exhausted: drawn.length < count,
   };
 }
+
+export function drawIntoHand(
+  state: V070GameState,
+  playerId: PlayerId,
+  count: number,
+  purpose: string,
+): void {
+  const result = drawV070Cards(state, playerId, count, purpose);
+  state.players[playerId].zones.hand.push(...result.drawn);
+
+  appendV070Event(state, {
+    type: 'cards_drawn',
+    actor: playerId,
+    visibility: 'public',
+    payload: {
+      count: result.drawn.length,
+      purpose,
+      reshuffles: result.reshuffles,
+      exhausted: result.exhausted,
+    },
+  });
+  if (result.drawn.length > 0) {
+    appendV070Event(state, {
+      type: 'drawn_card_identity',
+      actor: playerId,
+      visibility: playerId,
+      payload: { cardInstanceIds: [...result.drawn], purpose },
+    });
+  }
+}

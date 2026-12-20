@@ -5,7 +5,8 @@ import {
   type V070GameState,
 } from './engine';
 import type { V070BattleCardCommitment } from './battle-types';
-import { resolveV070Withdrawal, type PlayerId } from './rules';
+import type { PlayerId } from './rules';
+import { resolveV070GameWithdrawal } from './battle-withdrawal';
 import { isV070BattleCardEffectNegated } from './battle-effect-status';
 import {
   completeV070ReconnaissanceBattleRevealChoice,
@@ -129,7 +130,7 @@ export function resolveV070ReconnaissanceBattleChoice(
   }
 
   const previousPositions = { ...battle.positions };
-  state.battle = resolveV070Withdrawal(battle, [playerId]);
+  state.battle = resolveV070GameWithdrawal(state, battle, [playerId]);
   runtime.pendingOutcome = null;
   runtime.stage = 'aftermath';
   runtime.trainingGroundsRedrawResolved = true;

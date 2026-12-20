@@ -6,11 +6,11 @@ import {
   defenderHasV070DefensiveEdge,
   proceedV070ToGambits,
   resolveV070BattleOutcome,
-  resolveV070Withdrawal,
   retreatV070Position,
   type PlayerId,
   type V070BattleOutcome,
 } from './rules';
+import { resolveV070GameWithdrawal } from './battle-withdrawal';
 import {
   V070GameActionError,
   appendV070Event,
@@ -2432,7 +2432,7 @@ function useSafeConduct(
   clearV070AssetFaceState(state, cardInstanceId);
   player.zones.discardPile.push(cardInstanceId);
 
-  state.battle = resolveV070Withdrawal(battle, [playerId]);
+  state.battle = resolveV070GameWithdrawal(state, battle, [playerId]);
   openBattlePositionChangeSanctions(state, state.battle.positions);
   runtime.pendingOutcome = null;
   runtime.stage = 'aftermath';
