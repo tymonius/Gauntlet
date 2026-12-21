@@ -293,6 +293,59 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
+  test('accepted Capitulation gives the defender the Refuge draw and the attacker the Proposal draw', () => {
+    let state = activeBattle({ A: senatorPair.B, B: senatorPair.A });
+    state.board[4].territoryId = 'territory-refuge';
+    state.board[4].blank = false;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'B',
+      proposalId: 'capitulation',
+    });
+    const attackerHand = [...state.players.A.zones.hand];
+    const defenderHand = [...state.players.B.zones.hand];
+    const attackerDraw = state.players.A.zones.drawPile[0];
+    const defenderDraw = state.players.B.zones.drawPile[0];
+    const eventCount = state.events.length;
+
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'A',
+      response: 'accept',
+    });
+
+    expect(state.players.A.position).toBe(3);
+    expect(state.players.B.position).toBe(4);
+    expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual([null, 'A', 'B']);
+    expect(state.players.A.zones.hand).toEqual([...attackerHand, attackerDraw]);
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, defenderDraw]);
+    expect(state.players.B.diplomats?.ratifiedProposals).toEqual(['capitulation']);
+
+    const events = state.events.slice(eventCount);
+    expect(events.filter(event => event.type === 'cards_drawn')).toEqual([
+      expect.objectContaining({
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Capitulation accepted effect' }),
+      }),
+    ]);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
+    expect(state.battle).toBeNull();
+    expect(state.battleRuntime).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
+    expect(events.map(event => event.type)).not.toContain('gambit_set');
+    expect(events.map(event => event.type)).not.toContain('battle_outcome');
+    expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
+  });
+
   test('Open Channels refusal reveals the opponent Hand privately and grants +1 Reserve', () => {
     let state = activeBattle();
 
