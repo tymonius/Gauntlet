@@ -245,6 +245,54 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
+  test('accepted De-escalation withdraws both players and grants separate Refuge and Proposal draws', () => {
+    let state = activeBattle();
+    state.board[4].territoryId = 'territory-refuge';
+    state.board[4].blank = false;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'de-escalation',
+    });
+    const defenderHand = [...state.players.B.zones.hand];
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, 2);
+    expect(defenderDraws).toHaveLength(2);
+    const eventCount = state.events.length;
+
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'accept',
+    });
+
+    expect(state.players.A.position).toBe(2);
+    expect(state.players.B.position).toBe(4);
+    expect(state.board[2].occupant).toBe('A');
+    expect(state.board[3].occupant).toBeNull();
+    expect(state.board[4].occupant).toBe('B');
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
+
+    const events = state.events.slice(eventCount);
+    const draws = events.filter(event => event.type === 'cards_drawn');
+    expect(draws.filter(event => event.payload && typeof event.payload === 'object'
+      && 'purpose' in event.payload && event.payload.purpose === 'Refuge'
+    )).toEqual([expect.objectContaining({ actor: 'B', payload: expect.objectContaining({ count: 1 }) })]);
+    expect(draws.filter(event => event.actor === 'B').map(event => event.payload)).toEqual([
+      expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      expect.objectContaining({ count: 1, purpose: 'De-escalation accepted effect' }),
+    ]);
+    expect(viewV070GameForPlayer(state, 'A').events.some(event =>
+      event.type === 'drawn_card_identity' && event.actor === 'B'
+    )).toBe(false);
+    expect(state.battle).toBeNull();
+    expect(state.battleRuntime).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
+    expect(events.map(event => event.type)).not.toContain('gambit_set');
+    expect(events.map(event => event.type)).not.toContain('battle_outcome');
+    expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
+  });
+
   test('Open Channels refusal reveals the opponent Hand privately and grants +1 Reserve', () => {
     let state = activeBattle();
 
