@@ -268,12 +268,18 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(state.battleRuntime?.participants.A.reserve).toHaveLength(4);
   });
 
-  test('Prisoner Exchange accepted gives each player an independent optional Graveyard recycle', () => {
+  test('Prisoner Exchange accepted resolves both Graveyard choices before withdrawal to Refuge', () => {
     let state = startAttackingDiplomatBattle();
+    state.board[4].territoryId = 'territory-refuge';
+    state.board[4].blank = false;
+
     const aGrave = relocateCard(state, 'A', 'neutral-new-recruits', 'graveyard');
-    const bAny = state.players.B.zones.hand[0];
-    state.players.B.zones.hand.splice(0, 1);
-    state.players.B.zones.graveyard.push(bAny);
+    const [bGrave, ...remainingDefenderHand] = state.players.B.zones.hand;
+    state.players.B.zones.hand.shift();
+    state.players.B.zones.graveyard.push(bGrave);
+    const defenderDraw = state.players.B.zones.drawPile.slice(0, 1);
+    expect(defenderDraw).toHaveLength(1);
+    const eventCount = state.events.length;
 
     expect(eligibleV070Proposals(state, 'A')).toContain('prisoner-exchange');
 
@@ -287,20 +293,53 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
       playerId: 'B',
       response: 'accept',
     });
+    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: 'A', optional: true });
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
       playerId: 'A',
       cardInstanceId: aGrave,
     });
+    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: 'B', optional: true });
+    expect(state.players.A.zones.discardPile).toContain(aGrave);
+    expect(state.players.B.zones.graveyard).toContain(bGrave);
+    expect(state.players.B.zones.hand).toEqual(remainingDefenderHand);
+    expect(state.battle?.positions).toEqual({ A: 3, B: 3 });
+
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
       playerId: 'B',
+      cardInstanceId: bGrave,
     });
 
-    expect(state.battle).toBeNull();
+    expect(state.events.slice(eventCount).filter(event =>
+      event.type === 'graveyard_card_recycled'
+      || (event.type === 'cards_drawn' && event.actor === 'B')
+      || event.type === 'territory_effect_applied'
+    )).toEqual([
+      expect.objectContaining({
+        type: 'graveyard_card_recycled', actor: 'A', payload: expect.objectContaining({ instanceId: aGrave }),
+      }),
+      expect.objectContaining({
+        type: 'graveyard_card_recycled', actor: 'B', payload: expect.objectContaining({ instanceId: bGrave }),
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'B', payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        type: 'territory_effect_applied', actor: 'B',
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 4 },
+      }),
+    ]);
     expect(state.players.A.zones.graveyard).not.toContain(aGrave);
     expect(state.players.A.zones.discardPile).toContain(aGrave);
-    expect(state.players.B.zones.graveyard).toContain(bAny);
+    expect(state.players.B.zones.graveyard).not.toContain(bGrave);
+    expect(state.players.B.zones.discardPile).toContain(bGrave);
+    expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, ...defenderDraw]);
+    expect(state.players.A.position).toBe(2);
+    expect(state.players.B.position).toBe(4);
+    expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
+    expect(state.battle).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
     expect(state.players.A.diplomats?.ratifiedProposals).toContain('prisoner-exchange');
   });
 
