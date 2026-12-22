@@ -392,6 +392,72 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
+  test('accepted Open Channels reveals both Hands before withdrawal and gives the defender two separate draws', () => {
+    let state = activeBattle(senatorPair);
+    state.board[4].territoryId = 'territory-refuge';
+    state.board[4].blank = false;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'open-channels',
+    });
+    const attackerHand = [...state.players.A.zones.hand];
+    const defenderHand = [...state.players.B.zones.hand];
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, 2);
+    expect(defenderDraws).toHaveLength(2);
+    const eventCount = state.events.length;
+
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'accept',
+    });
+
+    const events = state.events.slice(eventCount);
+    expect(events.filter(event =>
+      event.type === 'hands_revealed' || event.type === 'cards_drawn' || event.type === 'territory_effect_applied'
+    )).toEqual([
+      expect.objectContaining({
+        type: 'hands_revealed',
+        visibility: 'public',
+        payload: {
+          A: attackerHand.map(instanceId => ({ instanceId, cardId: state.cardInstances[instanceId].cardId })),
+          B: defenderHand.map(instanceId => ({ instanceId, cardId: state.cardInstances[instanceId].cardId })),
+        },
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn',
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        type: 'territory_effect_applied',
+        actor: 'B',
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 4 },
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn',
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Open Channels accepted effect' }),
+      }),
+    ]);
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
+    expect(viewV070GameForPlayer(state, 'A').events.some(event =>
+      event.type === 'drawn_card_identity' && event.actor === 'B'
+    )).toBe(false);
+    expect(state.players.A.position).toBe(2);
+    expect(state.players.B.position).toBe(4);
+    expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['open-channels']);
+    expect(state.battle).toBeNull();
+    expect(state.battleRuntime).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
+    expect(events.map(event => event.type)).not.toContain('gambit_set');
+    expect(events.map(event => event.type)).not.toContain('battle_outcome');
+    expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
+  });
+
   test('Open Channels refusal reveals the opponent Hand privately and grants +1 Reserve', () => {
     let state = activeBattle();
 
