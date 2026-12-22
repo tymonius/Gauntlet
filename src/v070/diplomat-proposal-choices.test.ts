@@ -160,11 +160,16 @@ function relocateCard(
 }
 
 describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
-  test('Mutual Disarmament accepted requires one Hand discard from each player before draw and withdrawal', () => {
+  test('Mutual Disarmament accepted resolves both discards, the Proposal draw, and withdrawal to Refuge in order', () => {
     let state = startAttackingDiplomatBattle();
+    state.board[4].territoryId = 'territory-refuge';
+    state.board[4].blank = false;
+
     const aDiscard = state.players.A.zones.hand[0];
-    const bDiscard = state.players.B.zones.hand[0];
-    const bHandBefore = state.players.B.zones.hand.length;
+    const [bDiscard, ...remainingDefenderHand] = state.players.B.zones.hand;
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, 2);
+    expect(defenderDraws).toHaveLength(2);
+    const eventCount = state.events.length;
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
@@ -189,6 +194,8 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
       cardInstanceId: aDiscard,
     });
     expect(state.battleRuntime?.terms.proposalChoice?.playerId).toBe('B');
+    expect(state.players.B.zones.hand).toEqual([bDiscard, ...remainingDefenderHand]);
+    expect(state.players.B.position).toBe(3);
 
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
@@ -196,10 +203,37 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
       cardInstanceId: bDiscard,
     });
 
-    expect(state.battle).toBeNull();
+    expect(state.events.slice(eventCount).filter(event =>
+      event.type === 'card_discarded'
+      || (event.type === 'cards_drawn' && event.actor === 'B')
+      || event.type === 'territory_effect_applied'
+    )).toEqual([
+      expect.objectContaining({
+        type: 'card_discarded', actor: 'A', payload: expect.objectContaining({ instanceId: aDiscard }),
+      }),
+      expect.objectContaining({
+        type: 'card_discarded', actor: 'B', payload: expect.objectContaining({ instanceId: bDiscard }),
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Mutual Disarmament accepted effect' }),
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'B', payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        type: 'territory_effect_applied', actor: 'B',
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 4 },
+      }),
+    ]);
     expect(state.players.A.zones.discardPile).toContain(aDiscard);
     expect(state.players.B.zones.discardPile).toContain(bDiscard);
-    expect(state.players.B.zones.hand.length).toBe(bHandBefore);
+    expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, ...defenderDraws]);
+    expect(state.players.A.position).toBe(2);
+    expect(state.players.B.position).toBe(4);
+    expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
+    expect(state.battle).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
     expect(state.players.A.diplomats?.ratifiedProposals).toContain('mutual-disarmament');
     expect(state.players.A.diplomats?.influence).toBe(2);
   });
