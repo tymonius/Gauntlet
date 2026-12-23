@@ -536,25 +536,60 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(eligibleV070Proposals(defense, 'A')).toContain('diplomatic-recognition');
   });
 
-  test('Diplomatic Recognition accepted advances the Front Line, withdraws the accepting attacker, and draws two', () => {
+  test('accepted Diplomatic Recognition captures before the attacker withdraws to Refuge and draws two more', () => {
     let state = startDiplomatDefendingCounterattack();
-    const bHandBefore = state.players.B.zones.hand.length;
+    state.board[3].territoryId = 'territory-refuge';
+    state.board[3].blank = false;
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
       playerId: 'A',
       proposalId: 'diplomatic-recognition',
     });
+    const attackerHand = [...state.players.B.zones.hand];
+    const attackerDrawPile = [...state.players.B.zones.drawPile];
+    const attackerDraws = attackerDrawPile.slice(0, 3);
+    expect(attackerDraws).toHaveLength(3);
+    const eventCount = state.events.length;
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
       playerId: 'B',
       response: 'accept',
     });
 
+    expect(state.events.slice(eventCount).filter(event =>
+      event.type === 'territory_captured'
+      || event.type === 'cards_drawn'
+      || event.type === 'territory_effect_applied'
+    )).toEqual([
+      expect.objectContaining({
+        type: 'territory_captured', actor: 'A',
+        payload: expect.objectContaining({ position: 2, previousController: 'B', controller: 'A' }),
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'B', payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        type: 'territory_effect_applied', actor: 'B',
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 3 },
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'B',
+        payload: expect.objectContaining({ count: 2, purpose: 'Diplomatic Recognition accepted effect' }),
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      }),
+    ]);
     expect(state.battle).toBeNull();
     expect(state.board[2].controller).toBe('A');
+    expect(state.players.A.position).toBe(2);
     expect(state.players.B.position).toBe(3);
-    expect(state.players.B.zones.hand.length).toBe(bHandBefore + 2);
+    expect(state.board.slice(2, 4).map(space => space.occupant)).toEqual(['A', 'B']);
+    expect(state.players.B.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
+    expect(state.players.B.zones.drawPile).toEqual(attackerDrawPile.slice(3));
+    expect(state.turnState?.phase).toBe('denouement');
     expect(state.players.A.diplomats?.ratifiedProposals).toContain('diplomatic-recognition');
     expect(state.players.A.diplomats?.influence).toBe(3);
   });
