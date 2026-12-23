@@ -412,10 +412,18 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
-  test('accepted Open Channels reveals both Hands before withdrawal and gives the defender two separate draws', () => {
+  test.each([
+    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 1, defenderDrawCount: 1 },
+    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 0, defenderDrawCount: 2 },
+  ])('accepted Open Channels reveals both Hands before drawing with Refuge at $refugePosition', ({
+    refugePosition,
+    refugeRecipient,
+    attackerDrawCount,
+    defenderDrawCount,
+  }) => {
     let state = activeBattle(senatorPair);
-    state.board[4].territoryId = 'territory-refuge';
-    state.board[4].blank = false;
+    state.board[refugePosition].territoryId = 'territory-refuge';
+    state.board[refugePosition].blank = false;
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
@@ -424,8 +432,10 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     });
     const attackerHand = [...state.players.A.zones.hand];
     const defenderHand = [...state.players.B.zones.hand];
-    const defenderDraws = state.players.B.zones.drawPile.slice(0, 2);
-    expect(defenderDraws).toHaveLength(2);
+    const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
+    expect(attackerDraws).toHaveLength(attackerDrawCount);
+    expect(defenderDraws).toHaveLength(defenderDrawCount);
     const eventCount = state.events.length;
 
     state = reduceV070BattleAction(state, {
@@ -448,13 +458,13 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       }),
       expect.objectContaining({
         type: 'cards_drawn',
-        actor: 'B',
+        actor: refugeRecipient,
         payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
       }),
       expect.objectContaining({
         type: 'territory_effect_applied',
-        actor: 'B',
-        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 4 },
+        actor: refugeRecipient,
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: refugePosition },
       }),
       expect.objectContaining({
         type: 'cards_drawn',
@@ -462,10 +472,13 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
         payload: expect.objectContaining({ count: 1, purpose: 'Open Channels accepted effect' }),
       }),
     ]);
+    expect(state.players.A.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
     expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
-    expect(viewV070GameForPlayer(state, 'A').events.some(event =>
-      event.type === 'drawn_card_identity' && event.actor === 'B'
-    )).toBe(false);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
     expect(state.players.A.position).toBe(2);
     expect(state.players.B.position).toBe(4);
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
