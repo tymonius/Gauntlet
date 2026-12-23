@@ -245,19 +245,30 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
-  test('accepted De-escalation withdraws both players and grants separate Refuge and Proposal draws', () => {
+  test.each([
+    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 2, defenderDrawCount: 1 },
+    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 1, defenderDrawCount: 2 },
+  ])('accepted De-escalation withdraws both players and grants separate draws with Refuge at $refugePosition', ({
+    refugePosition,
+    refugeRecipient,
+    attackerDrawCount,
+    defenderDrawCount,
+  }) => {
     let state = activeBattle();
-    state.board[4].territoryId = 'territory-refuge';
-    state.board[4].blank = false;
+    state.board[refugePosition].territoryId = 'territory-refuge';
+    state.board[refugePosition].blank = false;
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
       playerId: 'A',
       proposalId: 'de-escalation',
     });
+    const attackerHand = [...state.players.A.zones.hand];
     const defenderHand = [...state.players.B.zones.hand];
-    const defenderDraws = state.players.B.zones.drawPile.slice(0, 2);
-    expect(defenderDraws).toHaveLength(2);
+    const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
+    expect(attackerDraws).toHaveLength(attackerDrawCount);
+    expect(defenderDraws).toHaveLength(defenderDrawCount);
     const eventCount = state.events.length;
 
     state = reduceV070BattleAction(state, {
@@ -271,20 +282,29 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.board[2].occupant).toBe('A');
     expect(state.board[3].occupant).toBeNull();
     expect(state.board[4].occupant).toBe('B');
+    expect(state.players.A.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
     expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
 
     const events = state.events.slice(eventCount);
-    const draws = events.filter(event => event.type === 'cards_drawn');
-    expect(draws.filter(event => event.payload && typeof event.payload === 'object'
-      && 'purpose' in event.payload && event.payload.purpose === 'Refuge'
-    )).toEqual([expect.objectContaining({ actor: 'B', payload: expect.objectContaining({ count: 1 }) })]);
-    expect(draws.filter(event => event.actor === 'B').map(event => event.payload)).toEqual([
-      expect.objectContaining({ count: 1, purpose: 'Refuge' }),
-      expect.objectContaining({ count: 1, purpose: 'De-escalation accepted effect' }),
+    expect(events.filter(event => event.type === 'cards_drawn')).toEqual([
+      expect.objectContaining({
+        actor: refugeRecipient,
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'De-escalation accepted effect' }),
+      }),
+      expect.objectContaining({
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      }),
     ]);
-    expect(viewV070GameForPlayer(state, 'A').events.some(event =>
-      event.type === 'drawn_card_identity' && event.actor === 'B'
-    )).toBe(false);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
     expect(state.battle).toBeNull();
     expect(state.battleRuntime).toBeNull();
     expect(state.turnState?.phase).toBe('denouement');
