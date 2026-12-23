@@ -7,6 +7,7 @@ import {
 } from './engine';
 import { reduceV070TurnAction } from './turn-engine';
 import { reduceV070BattleAction } from './battle-engine';
+import { viewV070GameForPlayer } from './views';
 import { bankableV070AssetInstanceIds } from './assets';
 import {
   eligibleV070Proposals,
@@ -160,15 +161,25 @@ function relocateCard(
 }
 
 describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
-  test('Mutual Disarmament accepted resolves both discards, the Proposal draw, and withdrawal to Refuge in order', () => {
+  test.each([
+    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 2, defenderDrawCount: 1 },
+    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 1, defenderDrawCount: 2 },
+  ])('Mutual Disarmament accepted resolves both discards, the Proposal draw, and withdrawal to Refuge at $refugePosition in order', ({
+    refugePosition,
+    refugeRecipient,
+    attackerDrawCount,
+    defenderDrawCount,
+  }) => {
     let state = startAttackingDiplomatBattle();
-    state.board[4].territoryId = 'territory-refuge';
-    state.board[4].blank = false;
+    state.board[refugePosition].territoryId = 'territory-refuge';
+    state.board[refugePosition].blank = false;
 
-    const aDiscard = state.players.A.zones.hand[0];
+    const [aDiscard, ...remainingAttackerHand] = state.players.A.zones.hand;
     const [bDiscard, ...remainingDefenderHand] = state.players.B.zones.hand;
-    const defenderDraws = state.players.B.zones.drawPile.slice(0, 2);
-    expect(defenderDraws).toHaveLength(2);
+    const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
+    expect(attackerDraws).toHaveLength(attackerDrawCount);
+    expect(defenderDraws).toHaveLength(defenderDrawCount);
     const eventCount = state.events.length;
 
     state = reduceV070BattleAction(state, {
@@ -205,7 +216,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
 
     expect(state.events.slice(eventCount).filter(event =>
       event.type === 'card_discarded'
-      || (event.type === 'cards_drawn' && event.actor === 'B')
+      || event.type === 'cards_drawn'
       || event.type === 'territory_effect_applied'
     )).toEqual([
       expect.objectContaining({
@@ -219,16 +230,27 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
         payload: expect.objectContaining({ count: 1, purpose: 'Mutual Disarmament accepted effect' }),
       }),
       expect.objectContaining({
-        type: 'cards_drawn', actor: 'B', payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+        type: 'cards_drawn', actor: refugeRecipient,
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
       }),
       expect.objectContaining({
-        type: 'territory_effect_applied', actor: 'B',
-        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 4 },
+        type: 'territory_effect_applied', actor: refugeRecipient,
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: refugePosition },
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
       }),
     ]);
     expect(state.players.A.zones.discardPile).toContain(aDiscard);
     expect(state.players.B.zones.discardPile).toContain(bDiscard);
+    expect(state.players.A.zones.hand).toEqual([...remainingAttackerHand, ...attackerDraws]);
     expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, ...defenderDraws]);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
     expect(state.players.A.position).toBe(2);
     expect(state.players.B.position).toBe(4);
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
