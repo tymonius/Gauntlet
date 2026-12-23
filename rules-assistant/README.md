@@ -8,6 +8,8 @@ When a Cloudflare D1 database is attached, the Worker also records live website 
 
 ## Files
 
+The current and candidate Workers import `r13-classification.js`, `v071-gate3-c-remediation.js` and `v071-answer-verifier.js` from [the shared runtime](../packages/rules-arbiter-runtime/). The same filenames here forward exports for the archived v071 Worker and its tests. All three helpers run server-side.
+
 - `../apps/rules-assistant-widget/widget.js` — floating accessible chat panel, anonymous session grouping, feedback controls, and API/fallback orchestration.
 - `../apps/rules-assistant-widget/widget.css` — isolated responsive widget styling.
 - `../apps/rules-assistant-widget/feedback.css`, answer-presentation assets, and mobile overrides — browser presentation support materialized with the widget.
