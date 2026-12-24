@@ -450,19 +450,30 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(state.battleRuntime?.terms.stage).toBe('closed');
   });
 
-  test('Rebuilding Pact accepted banks both Assets before withdrawal to Refuge', () => {
+  test.each([
+    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 2, defenderDrawCount: 0 },
+    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 1, defenderDrawCount: 1 },
+  ])('Rebuilding Pact accepted banks both Assets before withdrawal to Refuge at $refugePosition', ({
+    refugePosition,
+    refugeRecipient,
+    attackerDrawCount,
+    defenderDrawCount,
+  }) => {
     let state = startAttackingDiplomatBattle();
-    state.board[4].territoryId = 'territory-refuge';
-    state.board[4].blank = false;
+    state.board[refugePosition].territoryId = 'territory-refuge';
+    state.board[refugePosition].blank = false;
 
     const oldAsset = relocateCard(state, 'A', 'neutral-counterintelligence', 'assetBank');
     relocateCard(state, 'A', 'neutral-reinforcements', 'assetBank');
     relocateCard(state, 'A', 'neutral-stand-ground', 'assetBank');
     const newAsset = relocateCard(state, 'A', 'neutral-supplies', 'hand');
     const defenderAsset = relocateCard(state, 'B', 'neutral-counterintelligence', 'hand');
+    const remainingAttackerHand = state.players.A.zones.hand.filter(id => id !== newAsset);
     const remainingDefenderHand = state.players.B.zones.hand.filter(id => id !== defenderAsset);
-    const defenderDraw = state.players.B.zones.drawPile.slice(0, 1);
-    expect(defenderDraw).toHaveLength(1);
+    const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
+    expect(attackerDraws).toHaveLength(attackerDrawCount);
+    expect(defenderDraws).toHaveLength(defenderDrawCount);
     const eventCount = state.events.length;
 
     expect(state.players.A.zones.assetBank).toHaveLength(state.players.A.controlledTerritories.length);
@@ -487,6 +498,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     });
     expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: 'B', optional: true });
     expect(state.battle?.positions).toEqual({ A: 3, B: 3 });
+    expect(state.players.A.zones.hand).toEqual(remainingAttackerHand);
     expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, defenderAsset]);
 
     state = reduceV070BattleAction(state, {
@@ -497,7 +509,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
 
     expect(state.events.slice(eventCount).filter(event =>
       event.type === 'asset_banked'
-      || (event.type === 'cards_drawn' && event.actor === 'B')
+      || event.type === 'cards_drawn'
       || event.type === 'territory_effect_applied'
     )).toEqual([
       expect.objectContaining({
@@ -507,11 +519,16 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
         type: 'asset_banked', actor: 'B', payload: expect.objectContaining({ instanceId: defenderAsset }),
       }),
       expect.objectContaining({
-        type: 'cards_drawn', actor: 'B', payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+        type: 'cards_drawn', actor: refugeRecipient,
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
       }),
       expect.objectContaining({
-        type: 'territory_effect_applied', actor: 'B',
-        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: 4 },
+        type: 'territory_effect_applied', actor: refugeRecipient,
+        payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: refugePosition },
+      }),
+      expect.objectContaining({
+        type: 'cards_drawn', actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
       }),
     ]);
     expect(state.battle).toBeNull();
@@ -519,7 +536,13 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(state.players.A.zones.assetBank).not.toContain(oldAsset);
     expect(state.players.A.zones.discardPile).toContain(oldAsset);
     expect(state.players.B.zones.assetBank).toContain(defenderAsset);
-    expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, ...defenderDraw]);
+    expect(state.players.A.zones.hand).toEqual([...remainingAttackerHand, ...attackerDraws]);
+    expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, ...defenderDraws]);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
     expect(state.players.A.position).toBe(2);
     expect(state.players.B.position).toBe(4);
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
