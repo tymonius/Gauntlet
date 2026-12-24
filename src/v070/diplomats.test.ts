@@ -366,8 +366,14 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
-  test('accepted Ultimatum moves the defender to Refuge and the Diplomat to the contested position', () => {
-    let state = activeBattle(senatorPair);
+  test.each([
+    { leader: 'Senator', pair: senatorPair, cordialityDrawCount: 0 },
+    { leader: 'Ambassador', pair: ambassadorPair, cordialityDrawCount: 1 },
+  ])('accepted Ultimatum with the $leader moves the defender to Refuge and the Diplomat to the contested position', ({
+    pair,
+    cordialityDrawCount,
+  }) => {
+    let state = activeBattle(pair);
     state.players.A.diplomats!.influence = 2;
     state.board[4].territoryId = 'territory-refuge';
     state.board[4].blank = false;
@@ -377,10 +383,13 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       playerId: 'A',
       proposalId: 'ultimatum',
     });
+    const attackerHand = [...state.players.A.zones.hand];
+    const cordialityDraws = state.players.A.zones.drawPile.slice(0, cordialityDrawCount);
     const defenderHand = [...state.players.B.zones.hand];
     const defenderDraw = state.players.B.zones.drawPile[0];
     const eventCount = state.events.length;
     expect(defenderDraw).toBeDefined();
+    expect(cordialityDraws).toHaveLength(cordialityDrawCount);
 
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
@@ -391,6 +400,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.players.A.position).toBe(3);
     expect(state.players.B.position).toBe(4);
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual([null, 'A', 'B']);
+    expect(state.players.A.zones.hand).toEqual([...attackerHand, ...cordialityDraws]);
     expect(state.players.B.zones.hand).toEqual([...defenderHand, defenderDraw]);
     expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['ultimatum']);
 
@@ -400,10 +410,16 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
         actor: 'B',
         payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
       }),
+      ...cordialityDraws.map(() => expect.objectContaining({
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      })),
     ]);
-    expect(viewV070GameForPlayer(state, 'A').events.some(event =>
-      event.type === 'drawn_card_identity' && event.actor === 'B'
-    )).toBe(false);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
     expect(state.battle).toBeNull();
     expect(state.battleRuntime).toBeNull();
     expect(state.turnState?.phase).toBe('denouement');
