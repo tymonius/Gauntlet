@@ -201,11 +201,11 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
   });
 
   test.each([
-    { refugePosition: 2, refugeDraws: ['A'] },
-    { refugePosition: 3, refugeDraws: [] },
-  ])('accepted Orderly Withdrawal during Onset with Refuge at $refugePosition', ({
+    { refugePosition: 2, refugeTriggers: true },
+    { refugePosition: 3, refugeTriggers: false },
+  ])('accepted Orderly Withdrawal resolves draws in order with Refuge at $refugePosition', ({
     refugePosition,
-    refugeDraws,
+    refugeTriggers,
   }) => {
     let state = activeBattle();
     state.board[refugePosition].territoryId = 'territory-refuge';
@@ -216,9 +216,14 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       playerId: 'A',
       proposalId: 'orderly-withdrawal',
     });
+    const attackerHand = [...state.players.A.zones.hand];
+    const attackerDrawCount = refugeTriggers ? 2 : 1;
+    const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
     const defenderHand = [...state.players.B.zones.hand];
     const defenderDraw = state.players.B.zones.drawPile[0];
     const eventCount = state.events.length;
+    expect(attackerDraws).toHaveLength(attackerDrawCount);
+    expect(defenderDraw).toBeDefined();
 
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
@@ -227,16 +232,30 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     });
 
     const events = state.events.slice(eventCount);
-    expect(events.filter(event =>
-      event.type === 'cards_drawn'
-      && event.payload && typeof event.payload === 'object'
-      && 'purpose' in event.payload && event.payload.purpose === 'Refuge'
-    ).map(event => event.actor)).toEqual(refugeDraws);
-    // The accepting defender draws from the Proposal itself.
-    expect(defenderDraw).toBeDefined();
+    expect(events.filter(event => event.type === 'cards_drawn')).toEqual([
+      ...(refugeTriggers ? [expect.objectContaining({
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      })] : []),
+      expect.objectContaining({
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Orderly Withdrawal accepted effect' }),
+      }),
+      expect.objectContaining({
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      }),
+    ]);
+    expect(state.players.A.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
     expect(state.players.B.zones.hand).toEqual([...defenderHand, defenderDraw]);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
     expect(state.players.A.position).toBe(2);
     expect(state.players.B.position).toBe(3);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['orderly-withdrawal']);
     expect(state.battle).toBeNull();
     expect(state.battleRuntime).toBeNull();
     expect(state.turnState?.phase).toBe('denouement');
