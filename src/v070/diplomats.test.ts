@@ -265,25 +265,31 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
   });
 
   test.each([
-    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 2, defenderDrawCount: 1 },
-    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 1, defenderDrawCount: 2 },
-  ])('accepted De-escalation withdraws both players and grants separate draws with Refuge at $refugePosition', ({
+    { ambassadorRole: 'attacker', refugePosition: 2 },
+    { ambassadorRole: 'attacker', refugePosition: 4 },
+    { ambassadorRole: 'defender', refugePosition: 2 },
+    { ambassadorRole: 'defender', refugePosition: 4 },
+  ])('accepted De-escalation with the Ambassador as $ambassadorRole resolves draws in order with Refuge at $refugePosition', ({
+    ambassadorRole,
     refugePosition,
-    refugeRecipient,
-    attackerDrawCount,
-    defenderDrawCount,
   }) => {
-    let state = activeBattle();
+    const defending = ambassadorRole === 'defender';
+    const proposer = defending ? 'B' : 'A';
+    const accepter = defending ? 'A' : 'B';
+    const refugeRecipient = refugePosition === 2 ? 'A' : 'B';
+    let state = activeBattle(defending ? { A: ambassadorPair.B, B: ambassadorPair.A } : ambassadorPair);
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
-      playerId: 'A',
+      playerId: proposer,
       proposalId: 'de-escalation',
     });
     const attackerHand = [...state.players.A.zones.hand];
     const defenderHand = [...state.players.B.zones.hand];
+    const attackerDrawCount = 1 + Number(refugeRecipient === 'A');
+    const defenderDrawCount = 1 + Number(refugeRecipient === 'B');
     const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
     const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
     expect(attackerDraws).toHaveLength(attackerDrawCount);
@@ -292,7 +298,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
 
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
-      playerId: 'B',
+      playerId: accepter,
       response: 'accept',
     });
 
@@ -303,6 +309,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.board[4].occupant).toBe('B');
     expect(state.players.A.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
     expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
+    expect(state.players[proposer].diplomats?.ratifiedProposals).toEqual(['de-escalation']);
 
     const events = state.events.slice(eventCount);
     expect(events.filter(event => event.type === 'cards_drawn')).toEqual([
@@ -311,11 +318,11 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
         payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
       }),
       expect.objectContaining({
-        actor: 'B',
+        actor: accepter,
         payload: expect.objectContaining({ count: 1, purpose: 'De-escalation accepted effect' }),
       }),
       expect.objectContaining({
-        actor: 'A',
+        actor: proposer,
         payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
       }),
     ]);
