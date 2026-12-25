@@ -332,8 +332,14 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
-  test('accepted Capitulation gives the defender the Refuge draw and the attacker the Proposal draw', () => {
-    let state = activeBattle({ A: senatorPair.B, B: senatorPair.A });
+  test.each([
+    { leader: 'Senator', pair: senatorPair, cordialityDrawCount: 0 },
+    { leader: 'Ambassador', pair: ambassadorPair, cordialityDrawCount: 1 },
+  ])('accepted Capitulation with the defending $leader resolves Refuge before the Proposal draw', ({
+    pair,
+    cordialityDrawCount,
+  }) => {
+    let state = activeBattle({ A: pair.B, B: pair.A });
     state.board[4].territoryId = 'territory-refuge';
     state.board[4].blank = false;
 
@@ -345,7 +351,9 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     const attackerHand = [...state.players.A.zones.hand];
     const defenderHand = [...state.players.B.zones.hand];
     const attackerDraw = state.players.A.zones.drawPile[0];
-    const defenderDraw = state.players.B.zones.drawPile[0];
+    const defenderDrawCount = 1 + cordialityDrawCount;
+    const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
+    expect(defenderDraws).toHaveLength(defenderDrawCount);
     const eventCount = state.events.length;
 
     state = reduceV070BattleAction(state, {
@@ -358,7 +366,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.players.B.position).toBe(4);
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual([null, 'A', 'B']);
     expect(state.players.A.zones.hand).toEqual([...attackerHand, attackerDraw]);
-    expect(state.players.B.zones.hand).toEqual([...defenderHand, defenderDraw]);
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
     expect(state.players.B.diplomats?.ratifiedProposals).toEqual(['capitulation']);
 
     const events = state.events.slice(eventCount);
@@ -371,6 +379,10 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
         actor: 'A',
         payload: expect.objectContaining({ count: 1, purpose: 'Capitulation accepted effect' }),
       }),
+      ...(cordialityDrawCount ? [expect.objectContaining({
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      })] : []),
     ]);
     for (const playerId of ['A', 'B'] as const) {
       expect(viewV070GameForPlayer(state, playerId).events.some(event =>
