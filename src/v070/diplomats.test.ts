@@ -448,15 +448,17 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
   });
 
   test.each([
-    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 1, defenderDrawCount: 1 },
-    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 0, defenderDrawCount: 2 },
-  ])('accepted Open Channels reveals both Hands before drawing with Refuge at $refugePosition', ({
+    { leader: 'Senator', pair: senatorPair, refugePosition: 2, refugeRecipient: 'A', cordialityDrawCount: 0 },
+    { leader: 'Senator', pair: senatorPair, refugePosition: 4, refugeRecipient: 'B', cordialityDrawCount: 0 },
+    { leader: 'Ambassador', pair: ambassadorPair, refugePosition: 2, refugeRecipient: 'A', cordialityDrawCount: 1 },
+    { leader: 'Ambassador', pair: ambassadorPair, refugePosition: 4, refugeRecipient: 'B', cordialityDrawCount: 1 },
+  ])('accepted Open Channels with the $leader reveals both Hands before withdrawal to Refuge at $refugePosition', ({
+    pair,
     refugePosition,
     refugeRecipient,
-    attackerDrawCount,
-    defenderDrawCount,
+    cordialityDrawCount,
   }) => {
-    let state = activeBattle(senatorPair);
+    let state = activeBattle(pair);
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
@@ -467,6 +469,8 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     });
     const attackerHand = [...state.players.A.zones.hand];
     const defenderHand = [...state.players.B.zones.hand];
+    const attackerDrawCount = Number(refugeRecipient === 'A') + cordialityDrawCount;
+    const defenderDrawCount = Number(refugeRecipient === 'B') + 1;
     const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
     const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
     expect(attackerDraws).toHaveLength(attackerDrawCount);
@@ -506,6 +510,11 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
         actor: 'B',
         payload: expect.objectContaining({ count: 1, purpose: 'Open Channels accepted effect' }),
       }),
+      ...(cordialityDrawCount ? [expect.objectContaining({
+        type: 'cards_drawn',
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      })] : []),
     ]);
     expect(state.players.A.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
     expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
