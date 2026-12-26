@@ -299,58 +299,69 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
   });
 
   test.each([
-    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 2, defenderDrawCount: 0 },
-    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 1, defenderDrawCount: 1 },
-  ])('Prisoner Exchange accepted resolves both Graveyard choices before withdrawal to Refuge at $refugePosition', ({
+    { proposer: 'A', acceptingPlayer: 'B', refugePosition: 2 },
+    { proposer: 'A', acceptingPlayer: 'B', refugePosition: 4 },
+    { proposer: 'B', acceptingPlayer: 'A', refugePosition: 2 },
+    { proposer: 'B', acceptingPlayer: 'A', refugePosition: 4 },
+  ] as const)('Prisoner Exchange from $proposer resolves both Graveyard choices before withdrawal to Refuge at $refugePosition and Cordiality', ({
+    proposer,
+    acceptingPlayer,
     refugePosition,
-    refugeRecipient,
-    attackerDrawCount,
-    defenderDrawCount,
   }) => {
-    let state = startProposalBattle();
+    let state = startProposalBattle(diplomatStarter, proposer);
+    expect(state.battle).toMatchObject({ attacker: 'A', defender: 'B' });
+    const refugeRecipient = refugePosition === 2 ? 'A' : 'B';
+    const attackerDrawCount = Number(refugeRecipient === 'A') + Number(proposer === 'A');
+    const defenderDrawCount = Number(refugeRecipient === 'B') + Number(proposer === 'B');
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
-    const aGrave = relocateCard(state, 'A', 'neutral-new-recruits', 'graveyard');
-    const [bGrave, ...remainingDefenderHand] = state.players.B.zones.hand;
+    const [aGrave, ...attackerHand] = state.players.A.zones.hand;
+    const [bGrave, ...defenderHand] = state.players.B.zones.hand;
+    const graveCards = { A: aGrave, B: bGrave };
+    state.players.A.zones.hand.shift();
+    state.players.A.zones.graveyard.push(aGrave);
     state.players.B.zones.hand.shift();
     state.players.B.zones.graveyard.push(bGrave);
-    const attackerHand = [...state.players.A.zones.hand];
     const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
     const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
     expect(attackerDraws).toHaveLength(attackerDrawCount);
     expect(defenderDraws).toHaveLength(defenderDrawCount);
     const eventCount = state.events.length;
 
-    expect(eligibleV070Proposals(state, 'A')).toContain('prisoner-exchange');
+    expect(eligibleV070Proposals(state, proposer)).toContain('prisoner-exchange');
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
-      playerId: 'A',
+      playerId: proposer,
       proposalId: 'prisoner-exchange',
     });
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
-      playerId: 'B',
+      playerId: acceptingPlayer,
       response: 'accept',
     });
-    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: 'A', optional: true });
+    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({
+      kind: 'prisoner_exchange_accepted',
+      playerId: proposer,
+      optional: true,
+    });
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
-      playerId: 'A',
-      cardInstanceId: aGrave,
+      playerId: proposer,
+      cardInstanceId: graveCards[proposer],
     });
-    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: 'B', optional: true });
-    expect(state.players.A.zones.discardPile).toContain(aGrave);
-    expect(state.players.B.zones.graveyard).toContain(bGrave);
+    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: acceptingPlayer, optional: true });
+    expect(state.players[proposer].zones.discardPile).toContain(graveCards[proposer]);
+    expect(state.players[acceptingPlayer].zones.graveyard).toContain(graveCards[acceptingPlayer]);
     expect(state.players.A.zones.hand).toEqual(attackerHand);
-    expect(state.players.B.zones.hand).toEqual(remainingDefenderHand);
+    expect(state.players.B.zones.hand).toEqual(defenderHand);
     expect(state.battle?.positions).toEqual({ A: 3, B: 3 });
 
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
-      playerId: 'B',
-      cardInstanceId: bGrave,
+      playerId: acceptingPlayer,
+      cardInstanceId: graveCards[acceptingPlayer],
     });
 
     expect(state.events.slice(eventCount).filter(event =>
@@ -359,10 +370,12 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
       || event.type === 'territory_effect_applied'
     )).toEqual([
       expect.objectContaining({
-        type: 'graveyard_card_recycled', actor: 'A', payload: expect.objectContaining({ instanceId: aGrave }),
+        type: 'graveyard_card_recycled', actor: proposer,
+        payload: expect.objectContaining({ instanceId: graveCards[proposer] }),
       }),
       expect.objectContaining({
-        type: 'graveyard_card_recycled', actor: 'B', payload: expect.objectContaining({ instanceId: bGrave }),
+        type: 'graveyard_card_recycled', actor: acceptingPlayer,
+        payload: expect.objectContaining({ instanceId: graveCards[acceptingPlayer] }),
       }),
       expect.objectContaining({
         type: 'cards_drawn', actor: refugeRecipient,
@@ -373,7 +386,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
         payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: refugePosition },
       }),
       expect.objectContaining({
-        type: 'cards_drawn', actor: 'A',
+        type: 'cards_drawn', actor: proposer,
         payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
       }),
     ]);
@@ -382,7 +395,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(state.players.B.zones.graveyard).not.toContain(bGrave);
     expect(state.players.B.zones.discardPile).toContain(bGrave);
     expect(state.players.A.zones.hand).toEqual([...attackerHand, ...attackerDraws]);
-    expect(state.players.B.zones.hand).toEqual([...remainingDefenderHand, ...defenderDraws]);
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, ...defenderDraws]);
     for (const playerId of ['A', 'B'] as const) {
       expect(viewV070GameForPlayer(state, playerId).events.some(event =>
         event.type === 'drawn_card_identity' && event.actor !== playerId
@@ -393,7 +406,8 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
     expect(state.battle).toBeNull();
     expect(state.turnState?.phase).toBe('denouement');
-    expect(state.players.A.diplomats?.ratifiedProposals).toContain('prisoner-exchange');
+    expect(state.players[proposer].diplomats?.ratifiedProposals).toEqual(['prisoner-exchange']);
+    expect(state.players[proposer].diplomats?.influence).toBe(2);
   });
 
   test('Prisoner Exchange refused-loss choice follows Senator Political Capital and may recycle the recovered card', () => {
