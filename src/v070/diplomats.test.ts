@@ -467,29 +467,33 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
   });
 
   test.each([
-    { leader: 'Senator', pair: senatorPair, refugePosition: 2, refugeRecipient: 'A', cordialityDrawCount: 0 },
-    { leader: 'Senator', pair: senatorPair, refugePosition: 4, refugeRecipient: 'B', cordialityDrawCount: 0 },
-    { leader: 'Ambassador', pair: ambassadorPair, refugePosition: 2, refugeRecipient: 'A', cordialityDrawCount: 1 },
-    { leader: 'Ambassador', pair: ambassadorPair, refugePosition: 4, refugeRecipient: 'B', cordialityDrawCount: 1 },
-  ])('accepted Open Channels with the $leader reveals both Hands before withdrawal to Refuge at $refugePosition', ({
+    { leader: 'Senator', pair: senatorPair, proposer: 'A', refugePosition: 2, cordialityDrawCount: 0 },
+    { leader: 'Senator', pair: senatorPair, proposer: 'A', refugePosition: 4, cordialityDrawCount: 0 },
+    { leader: 'Ambassador', pair: ambassadorPair, proposer: 'A', refugePosition: 2, cordialityDrawCount: 1 },
+    { leader: 'Ambassador', pair: ambassadorPair, proposer: 'A', refugePosition: 4, cordialityDrawCount: 1 },
+    { leader: 'Ambassador', pair: ambassadorPair, proposer: 'B', refugePosition: 2, cordialityDrawCount: 1 },
+    { leader: 'Ambassador', pair: ambassadorPair, proposer: 'B', refugePosition: 4, cordialityDrawCount: 1 },
+  ] as const)('accepted Open Channels from $leader ($proposer) reveals both Hands before withdrawal to Refuge at $refugePosition', ({
     pair,
+    proposer,
     refugePosition,
-    refugeRecipient,
     cordialityDrawCount,
   }) => {
-    let state = activeBattle(pair);
+    const accepter = proposer === 'A' ? 'B' : 'A';
+    const refugeRecipient = refugePosition === 2 ? 'A' : 'B';
+    let state = activeBattle(proposer === 'A' ? pair : { A: pair.B, B: pair.A });
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
-      playerId: 'A',
+      playerId: proposer,
       proposalId: 'open-channels',
     });
     const attackerHand = [...state.players.A.zones.hand];
     const defenderHand = [...state.players.B.zones.hand];
-    const attackerDrawCount = Number(refugeRecipient === 'A') + cordialityDrawCount;
-    const defenderDrawCount = Number(refugeRecipient === 'B') + 1;
+    const attackerDrawCount = Number(refugeRecipient === 'A') + (proposer === 'A' ? cordialityDrawCount : 1);
+    const defenderDrawCount = Number(refugeRecipient === 'B') + (proposer === 'B' ? cordialityDrawCount : 1);
     const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
     const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
     expect(attackerDraws).toHaveLength(attackerDrawCount);
@@ -498,7 +502,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
 
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
-      playerId: 'B',
+      playerId: accepter,
       response: 'accept',
     });
 
@@ -526,12 +530,12 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       }),
       expect.objectContaining({
         type: 'cards_drawn',
-        actor: 'B',
+        actor: accepter,
         payload: expect.objectContaining({ count: 1, purpose: 'Open Channels accepted effect' }),
       }),
       ...(cordialityDrawCount ? [expect.objectContaining({
         type: 'cards_drawn',
-        actor: 'A',
+        actor: proposer,
         payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
       })] : []),
     ]);
@@ -545,7 +549,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.players.A.position).toBe(2);
     expect(state.players.B.position).toBe(4);
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
-    expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['open-channels']);
+    expect(state.players[proposer].diplomats?.ratifiedProposals).toEqual(['open-channels']);
     expect(state.battle).toBeNull();
     expect(state.battleRuntime).toBeNull();
     expect(state.turnState?.phase).toBe('denouement');
