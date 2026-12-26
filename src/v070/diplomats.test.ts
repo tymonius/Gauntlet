@@ -466,6 +466,63 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
+  test('accepted Ultimatum from the defending Ambassador resolves Refuge before Cordiality', () => {
+    let state = activeBattle({ A: ambassadorPair.B, B: ambassadorPair.A });
+    state.players.B.diplomats!.influence = 2;
+    state.board[2].territoryId = 'territory-refuge';
+    state.board[2].blank = false;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'B',
+      proposalId: 'ultimatum',
+    });
+    const attackerHand = [...state.players.A.zones.hand];
+    const defenderHand = [...state.players.B.zones.hand];
+    const attackerDraw = state.players.A.zones.drawPile[0];
+    const defenderDraw = state.players.B.zones.drawPile[0];
+    const eventCount = state.events.length;
+    expect(attackerDraw).toBeDefined();
+    expect(defenderDraw).toBeDefined();
+
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'A',
+      response: 'accept',
+    });
+
+    expect(state.players.A.position).toBe(2);
+    expect(state.players.B.position).toBe(3);
+    expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', 'B', null]);
+    expect(state.players.A.zones.hand).toEqual([...attackerHand, attackerDraw]);
+    expect(state.players.B.zones.hand).toEqual([...defenderHand, defenderDraw]);
+    expect(state.players.B.diplomats?.ratifiedProposals).toEqual(['ultimatum']);
+    expect(state.players.B.diplomats?.influence).toBe(3);
+
+    const events = state.events.slice(eventCount);
+    expect(events.filter(event => event.type === 'cards_drawn')).toEqual([
+      expect.objectContaining({
+        actor: 'A',
+        payload: expect.objectContaining({ count: 1, purpose: 'Refuge' }),
+      }),
+      expect.objectContaining({
+        actor: 'B',
+        payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
+      }),
+    ]);
+    for (const playerId of ['A', 'B'] as const) {
+      expect(viewV070GameForPlayer(state, playerId).events.some(event =>
+        event.type === 'drawn_card_identity' && event.actor !== playerId
+      )).toBe(false);
+    }
+    expect(state.battle).toBeNull();
+    expect(state.battleRuntime).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
+    expect(events.map(event => event.type)).not.toContain('gambit_set');
+    expect(events.map(event => event.type)).not.toContain('battle_outcome');
+    expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
+  });
+
   test.each([
     { leader: 'Senator', pair: senatorPair, proposer: 'A', refugePosition: 2, cordialityDrawCount: 0 },
     { leader: 'Senator', pair: senatorPair, proposer: 'A', refugePosition: 4, cordialityDrawCount: 0 },
