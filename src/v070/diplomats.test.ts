@@ -496,7 +496,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.turnState?.phase).toBe('denouement');
   });
 
-  test('refused Ultimatum adds exactly one to the Diplomat’s Battle Total', () => {
+  test('refused Ultimatum adds one to Battle Total and rewards the winning Diplomat', () => {
     let state = activeBattle(senatorPair);
     state.players.A.diplomats!.influence = 2;
 
@@ -505,6 +505,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       playerId: 'A',
       proposalId: 'ultimatum',
     });
+    expect(state.players.A.diplomats?.influence).toBe(0);
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
       playerId: 'B',
@@ -513,11 +514,25 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     state = proceedToOutcome(state);
     state = reduceV070BattleAction(state, { type: 'use_leverage', playerId: 'A', bonus: 0 });
     state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'A', values: [4] });
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual([]);
+    const eventCount = state.events.length;
     state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'B', values: [4] });
 
     expect(state.battleRuntime?.stage).toBe('aftermath');
     expect(state.battleRuntime?.participants.A.battleTotal).toBe(5);
     expect(state.battleRuntime?.participants.B.battleTotal).toBe(4);
+    expect(state.players.A.diplomats?.influence).toBe(4);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['ultimatum']);
+
+    const outcomeEvents = state.events.slice(eventCount).filter(event => event.actor === 'A');
+    expect(outcomeEvents.filter(event => event.type === 'influence_changed').map(event => event.payload))
+      .toEqual([
+        expect.objectContaining({ delta: 2, balance: 2, reason: 'Return imposed Stake' }),
+        expect.objectContaining({ delta: 2, balance: 4, reason: 'imposed Proposal ratification' }),
+      ]);
+    expect(outcomeEvents.filter(event => event.type === 'proposal_ratified').map(event => event.payload))
+      .toEqual([{ proposalId: 'ultimatum', source: 'imposed', influenceReward: 2 }]);
   });
 
   test('accepted Ultimatum from the defending Ambassador resolves Refuge before Cordiality', () => {
