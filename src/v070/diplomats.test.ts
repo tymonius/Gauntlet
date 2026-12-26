@@ -496,6 +496,30 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.turnState?.phase).toBe('denouement');
   });
 
+  test('refused Ultimatum adds exactly one to the Diplomat’s Battle Total', () => {
+    let state = activeBattle(senatorPair);
+    state.players.A.diplomats!.influence = 2;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'ultimatum',
+    });
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'refuse',
+    });
+    state = proceedToOutcome(state);
+    state = reduceV070BattleAction(state, { type: 'use_leverage', playerId: 'A', bonus: 0 });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'A', values: [4] });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'B', values: [4] });
+
+    expect(state.battleRuntime?.stage).toBe('aftermath');
+    expect(state.battleRuntime?.participants.A.battleTotal).toBe(5);
+    expect(state.battleRuntime?.participants.B.battleTotal).toBe(4);
+  });
+
   test('accepted Ultimatum from the defending Ambassador resolves Refuge before Cordiality', () => {
     let state = activeBattle({ A: ambassadorPair.B, B: ambassadorPair.A });
     state.players.B.diplomats!.influence = 2;
