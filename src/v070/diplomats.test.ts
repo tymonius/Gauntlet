@@ -466,6 +466,36 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(events.map(event => event.type)).not.toContain('battle_aftermath_complete');
   });
 
+  test('accepting an already-ratified Ultimatum returns the Stake without another ratification reward', () => {
+    let state = activeBattle(senatorPair);
+    state.players.A.diplomats!.influence = 2;
+    state.players.A.diplomats!.ratifiedProposals = ['ultimatum'];
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'ultimatum',
+    });
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    const eventCount = state.events.length;
+
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'accept',
+    });
+
+    expect(state.players.A.diplomats?.influence).toBe(2);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['ultimatum']);
+    expect(state.events.slice(eventCount).map(event => event.type)).not.toContain('proposal_ratified');
+    expect(state.players.A.position).toBe(3);
+    expect(state.players.B.position).toBe(4);
+    expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual([null, 'A', 'B']);
+    expect(state.battle).toBeNull();
+    expect(state.battleRuntime).toBeNull();
+    expect(state.turnState?.phase).toBe('denouement');
+  });
+
   test('accepted Ultimatum from the defending Ambassador resolves Refuge before Cordiality', () => {
     let state = activeBattle({ A: ambassadorPair.B, B: ambassadorPair.A });
     state.players.B.diplomats!.influence = 2;
