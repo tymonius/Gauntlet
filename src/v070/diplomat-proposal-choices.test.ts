@@ -22,14 +22,14 @@ const militaryStarter = 'military-commandant-holdfast';
 function setupGame(
   diplomatStarterId = diplomatStarter,
   firstPlayer: PlayerId = 'A',
+  diplomatId: PlayerId = 'A',
 ): V070GameState {
+  const diplomat = { name: 'Diplomat', starterDeckId: diplomatStarterId };
+  const opponent = { name: 'Opponent', starterDeckId: militaryStarter };
   let state = createV070StarterGame({
     gameId: `proposal-choice-${diplomatStarterId}-${firstPlayer}`,
     seed: `proposal-choice-seed-${diplomatStarterId}-${firstPlayer}`,
-    players: {
-      A: { name: 'Diplomat', starterDeckId: diplomatStarterId },
-      B: { name: 'Opponent', starterDeckId: militaryStarter },
-    },
+    players: diplomatId === 'A' ? { A: diplomat, B: opponent } : { A: opponent, B: diplomat },
   });
 
   for (const playerId of ['A', 'B'] as const) {
@@ -60,10 +60,11 @@ function setupGame(
   return state;
 }
 
-function startAttackingDiplomatBattle(
+function startProposalBattle(
   diplomatStarterId = diplomatStarter,
+  diplomatId: PlayerId = 'A',
 ): V070GameState {
-  let state = setupGame(diplomatStarterId, 'A');
+  let state = setupGame(diplomatStarterId, 'A', diplomatId);
   state.players.A.position = 2;
   state.players.B.position = 3;
   state.board.forEach(space => { space.occupant = null; });
@@ -162,20 +163,27 @@ function relocateCard(
 
 describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
   test.each([
-    { refugePosition: 2, refugeRecipient: 'A', attackerDrawCount: 2, defenderDrawCount: 1 },
-    { refugePosition: 4, refugeRecipient: 'B', attackerDrawCount: 1, defenderDrawCount: 2 },
-  ])('Mutual Disarmament accepted resolves both discards, the Proposal draw, and withdrawal to Refuge at $refugePosition in order', ({
+    { proposer: 'A', acceptingPlayer: 'B', refugePosition: 2 },
+    { proposer: 'A', acceptingPlayer: 'B', refugePosition: 4 },
+    { proposer: 'B', acceptingPlayer: 'A', refugePosition: 2 },
+    { proposer: 'B', acceptingPlayer: 'A', refugePosition: 4 },
+  ] as const)('Mutual Disarmament from $proposer resolves both discards before the Proposal, Refuge at $refugePosition, and Cordiality draws', ({
+    proposer,
+    acceptingPlayer,
     refugePosition,
-    refugeRecipient,
-    attackerDrawCount,
-    defenderDrawCount,
   }) => {
-    let state = startAttackingDiplomatBattle();
+    let state = startProposalBattle(diplomatStarter, proposer);
+    expect(state.battle).toMatchObject({ attacker: 'A', defender: 'B' });
+    const refugeRecipient = refugePosition === 2 ? 'A' : 'B';
+    const attackerDrawCount = 1 + Number(refugeRecipient === 'A');
+    const defenderDrawCount = 1 + Number(refugeRecipient === 'B');
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
     const [aDiscard, ...remainingAttackerHand] = state.players.A.zones.hand;
     const [bDiscard, ...remainingDefenderHand] = state.players.B.zones.hand;
+    const discards = { A: aDiscard, B: bDiscard };
+    const acceptingHand = [...state.players[acceptingPlayer].zones.hand];
     const attackerDraws = state.players.A.zones.drawPile.slice(0, attackerDrawCount);
     const defenderDraws = state.players.B.zones.drawPile.slice(0, defenderDrawCount);
     expect(attackerDraws).toHaveLength(attackerDrawCount);
@@ -184,34 +192,34 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
 
     state = reduceV070BattleAction(state, {
       type: 'offer_terms',
-      playerId: 'A',
+      playerId: proposer,
       proposalId: 'mutual-disarmament',
     });
     state = reduceV070BattleAction(state, {
       type: 'respond_to_terms',
-      playerId: 'B',
+      playerId: acceptingPlayer,
       response: 'accept',
     });
 
     expect(state.battleRuntime?.terms.proposalChoice).toEqual(expect.objectContaining({
       kind: 'mutual_disarmament_accepted',
-      playerId: 'A',
+      playerId: proposer,
       optional: false,
     }));
 
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
-      playerId: 'A',
-      cardInstanceId: aDiscard,
+      playerId: proposer,
+      cardInstanceId: discards[proposer],
     });
-    expect(state.battleRuntime?.terms.proposalChoice?.playerId).toBe('B');
-    expect(state.players.B.zones.hand).toEqual([bDiscard, ...remainingDefenderHand]);
-    expect(state.players.B.position).toBe(3);
+    expect(state.battleRuntime?.terms.proposalChoice).toMatchObject({ playerId: acceptingPlayer, optional: false });
+    expect(state.players[acceptingPlayer].zones.hand).toEqual(acceptingHand);
+    expect(state.battle?.positions).toEqual({ A: 3, B: 3 });
 
     state = reduceV070BattleAction(state, {
       type: 'resolve_proposal_choice',
-      playerId: 'B',
-      cardInstanceId: bDiscard,
+      playerId: acceptingPlayer,
+      cardInstanceId: discards[acceptingPlayer],
     });
 
     expect(state.events.slice(eventCount).filter(event =>
@@ -220,13 +228,13 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
       || event.type === 'territory_effect_applied'
     )).toEqual([
       expect.objectContaining({
-        type: 'card_discarded', actor: 'A', payload: expect.objectContaining({ instanceId: aDiscard }),
+        type: 'card_discarded', actor: proposer, payload: expect.objectContaining({ instanceId: discards[proposer] }),
       }),
       expect.objectContaining({
-        type: 'card_discarded', actor: 'B', payload: expect.objectContaining({ instanceId: bDiscard }),
+        type: 'card_discarded', actor: acceptingPlayer, payload: expect.objectContaining({ instanceId: discards[acceptingPlayer] }),
       }),
       expect.objectContaining({
-        type: 'cards_drawn', actor: 'B',
+        type: 'cards_drawn', actor: acceptingPlayer,
         payload: expect.objectContaining({ count: 1, purpose: 'Mutual Disarmament accepted effect' }),
       }),
       expect.objectContaining({
@@ -238,7 +246,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
         payload: { territoryId: 'territory-refuge', effect: 'withdrawal_draw', territoryPosition: refugePosition },
       }),
       expect.objectContaining({
-        type: 'cards_drawn', actor: 'A',
+        type: 'cards_drawn', actor: proposer,
         payload: expect.objectContaining({ count: 1, purpose: 'Ambassador Cordiality' }),
       }),
     ]);
@@ -256,12 +264,12 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     expect(state.board.slice(2, 5).map(space => space.occupant)).toEqual(['A', null, 'B']);
     expect(state.battle).toBeNull();
     expect(state.turnState?.phase).toBe('denouement');
-    expect(state.players.A.diplomats?.ratifiedProposals).toContain('mutual-disarmament');
-    expect(state.players.A.diplomats?.influence).toBe(2);
+    expect(state.players[proposer].diplomats?.ratifiedProposals).toEqual(['mutual-disarmament']);
+    expect(state.players[proposer].diplomats?.influence).toBe(2);
   });
 
   test('Mutual Disarmament refused may trade one Hand card for +1 Reserve', () => {
-    let state = startAttackingDiplomatBattle();
+    let state = startProposalBattle();
     const discarded = state.players.A.zones.hand[0];
 
     state = reduceV070BattleAction(state, {
@@ -299,7 +307,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     attackerDrawCount,
     defenderDrawCount,
   }) => {
-    let state = startAttackingDiplomatBattle();
+    let state = startProposalBattle();
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
@@ -389,7 +397,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
   });
 
   test('Prisoner Exchange refused-loss choice follows Senator Political Capital and may recycle the recovered card', () => {
-    let state = startAttackingDiplomatBattle(senatorStarter);
+    let state = startProposalBattle(senatorStarter);
     const aExistingGrave = relocateCard(state, 'A', 'neutral-new-recruits', 'graveyard');
     const bGrave = state.players.B.zones.hand[0];
     state.players.B.zones.hand.splice(0, 1);
@@ -459,7 +467,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
     attackerDrawCount,
     defenderDrawCount,
   }) => {
-    let state = startAttackingDiplomatBattle();
+    let state = startProposalBattle();
     state.board[refugePosition].territoryId = 'territory-refuge';
     state.board[refugePosition].blank = false;
 
@@ -551,7 +559,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
   });
 
   test('Rebuilding Pact refused creates its optional banking window in the Aftermath', () => {
-    let state = startAttackingDiplomatBattle();
+    let state = startProposalBattle();
     const asset = relocateCard(state, 'A', 'neutral-counterintelligence', 'hand');
 
     state = reduceV070BattleAction(state, {
@@ -594,7 +602,7 @@ describe('v0.7.0 choice-bearing Diplomat Proposals', () => {
   });
 
   test('Diplomatic Recognition is eligible only while the Diplomat defends a Counterattack', () => {
-    let attack = startAttackingDiplomatBattle();
+    let attack = startProposalBattle();
     attack.players.A.diplomats!.influence = 2;
     expect(eligibleV070Proposals(attack, 'A')).not.toContain('diplomatic-recognition');
 
