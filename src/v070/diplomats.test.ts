@@ -605,6 +605,51 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(outcomeEvents.map(event => event.type)).not.toContain('proposal_ratified');
   });
 
+  test('the Senator recovers one Influence and forfeits the other after losing refused Ultimatum', () => {
+    let state = activeBattle(senatorPair);
+    state.players.A.diplomats!.influence = 2;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'ultimatum',
+    });
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'refuse',
+    });
+    state = proceedToOutcome(state);
+    state = reduceV070BattleAction(state, { type: 'use_leverage', playerId: 'A', bonus: 0 });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'A', values: [4] });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'B', values: [6] });
+
+    expect(state.battle).toEqual(expect.objectContaining({ winner: 'B', loser: 'A' }));
+    expect(state.battleRuntime?.stage).toBe('aftermath');
+    expect(state.battleRuntime?.terms.stage).toBe('political_capital');
+    expect(state.players.A.diplomats?.influence).toBe(0);
+
+    const [recoveryCard, ...remainingHand] = state.players.A.zones.hand;
+    const graveyard = [...state.players.A.zones.graveyard];
+    state = reduceV070BattleAction(state, {
+      type: 'resolve_political_capital',
+      playerId: 'A',
+      cardInstanceIds: [recoveryCard],
+    });
+
+    expect(state.players.A.zones.hand).toEqual(remainingHand);
+    expect(state.players.A.zones.graveyard).toEqual([...graveyard, recoveryCard]);
+    expect(state.players.A.diplomats?.influence).toBe(1);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual([]);
+    expect(state.battleRuntime?.terms.stage).toBe('closed');
+    expect(state.events).toContainEqual(expect.objectContaining({
+      type: 'political_capital_resolved',
+      actor: 'A',
+      payload: { cardsCommitted: 1, stakeLost: 1 },
+    }));
+  });
+
   test('accepted Ultimatum from the defending Ambassador resolves Refuge before Cordiality', () => {
     let state = activeBattle({ A: ambassadorPair.B, B: ambassadorPair.A });
     state.players.B.diplomats!.influence = 2;
