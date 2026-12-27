@@ -535,6 +535,40 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       .toEqual([{ proposalId: 'ultimatum', source: 'imposed', influenceReward: 2 }]);
   });
 
+  test('the Ambassador forfeits the Stake and leaves Ultimatum unratified after losing refused Terms', () => {
+    let state = activeBattle(ambassadorPair);
+    state.players.A.diplomats!.influence = 2;
+
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'ultimatum',
+    });
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    const eventCount = state.events.length;
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'refuse',
+    });
+    state = proceedToOutcome(state);
+    state = reduceV070BattleAction(state, { type: 'use_leverage', playerId: 'A', bonus: 0 });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'A', values: [4] });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'B', values: [6] });
+
+    expect(state.battle).toEqual(expect.objectContaining({ winner: 'B', loser: 'A' }));
+    expect(state.battleRuntime?.stage).toBe('aftermath');
+    expect(state.battleRuntime?.terms.stage).toBe('closed');
+    expect(state.battleRuntime?.participants.A.battleTotal).toBe(5);
+    expect(state.battleRuntime?.participants.B.battleTotal).toBe(6);
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual([]);
+
+    const outcomeEvents = state.events.slice(eventCount).filter(event => event.actor === 'A');
+    expect(outcomeEvents.map(event => event.type)).not.toContain('influence_changed');
+    expect(outcomeEvents.map(event => event.type)).not.toContain('proposal_ratified');
+  });
+
   test('accepted Ultimatum from the defending Ambassador resolves Refuge before Cordiality', () => {
     let state = activeBattle({ A: ambassadorPair.B, B: ambassadorPair.A });
     state.players.B.diplomats!.influence = 2;
