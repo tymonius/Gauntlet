@@ -535,6 +535,42 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       .toEqual([{ proposalId: 'ultimatum', source: 'imposed', influenceReward: 2 }]);
   });
 
+  test('winning after refusal of an already-ratified Ultimatum returns only the Stake', () => {
+    let state = activeBattle(senatorPair);
+    state.players.A.diplomats!.influence = 2;
+    state.players.A.diplomats!.ratifiedProposals = ['ultimatum'];
+
+    const eventCount = state.events.length;
+    state = reduceV070BattleAction(state, {
+      type: 'offer_terms',
+      playerId: 'A',
+      proposalId: 'ultimatum',
+    });
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    state = reduceV070BattleAction(state, {
+      type: 'respond_to_terms',
+      playerId: 'B',
+      response: 'refuse',
+    });
+    state = proceedToOutcome(state);
+    state = reduceV070BattleAction(state, { type: 'use_leverage', playerId: 'A', bonus: 0 });
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'A', values: [4] });
+    expect(state.players.A.diplomats?.influence).toBe(0);
+    const beforeOutcome = state.events.length;
+    state = reduceV070BattleAction(state, { type: 'submit_battle_dice', playerId: 'B', values: [4] });
+
+    expect(state.battle).toEqual(expect.objectContaining({ winner: 'A', loser: 'B' }));
+    expect(state.battleRuntime?.stage).toBe('aftermath');
+    expect(state.battleRuntime?.terms.stage).toBe('closed');
+    expect(state.players.A.diplomats?.influence).toBe(2);
+    expect(state.players.A.diplomats?.ratifiedProposals).toEqual(['ultimatum']);
+    expect(state.events.slice(eventCount).map(event => event.type)).not.toContain('proposal_ratified');
+    expect(state.events.slice(beforeOutcome)
+      .filter(event => event.actor === 'A' && event.type === 'influence_changed')
+      .map(event => event.payload))
+      .toEqual([expect.objectContaining({ delta: 2, balance: 2, reason: 'Return imposed Stake' })]);
+  });
+
   test('the Ambassador forfeits the Stake and leaves Ultimatum unratified after losing refused Terms', () => {
     let state = activeBattle(ambassadorPair);
     state.players.A.diplomats!.influence = 2;
