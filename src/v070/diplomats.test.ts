@@ -605,7 +605,10 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(outcomeEvents.map(event => event.type)).not.toContain('proposal_ratified');
   });
 
-  test('the Senator recovers one Influence and forfeits the other after losing refused Ultimatum', () => {
+  test.each([
+    { cardsCommitted: 0, stakeLost: 2 },
+    { cardsCommitted: 1, stakeLost: 1 },
+  ])('the Senator forfeits $stakeLost Influence through Political Capital after losing refused Ultimatum', ({ cardsCommitted, stakeLost }) => {
     let state = activeBattle(senatorPair);
     state.players.A.diplomats!.influence = 2;
 
@@ -630,23 +633,31 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.battleRuntime?.terms.stage).toBe('political_capital');
     expect(state.players.A.diplomats?.influence).toBe(0);
 
-    const [recoveryCard, ...remainingHand] = state.players.A.zones.hand;
+    const hand = [...state.players.A.zones.hand];
     const graveyard = [...state.players.A.zones.graveyard];
+    const recoveryCards = hand.slice(0, cardsCommitted);
     state = reduceV070BattleAction(state, {
       type: 'resolve_political_capital',
       playerId: 'A',
-      cardInstanceIds: [recoveryCard],
+      cardInstanceIds: recoveryCards,
     });
 
-    expect(state.players.A.zones.hand).toEqual(remainingHand);
-    expect(state.players.A.zones.graveyard).toEqual([...graveyard, recoveryCard]);
-    expect(state.players.A.diplomats?.influence).toBe(1);
+    expect(state.players.A.zones.hand).toEqual(hand.slice(cardsCommitted));
+    expect(state.players.A.zones.graveyard).toEqual([...graveyard, ...recoveryCards]);
+    expect(state.players.A.diplomats?.influence).toBe(cardsCommitted);
     expect(state.players.A.diplomats?.ratifiedProposals).toEqual([]);
     expect(state.battleRuntime?.terms.stage).toBe('closed');
     expect(state.events).toContainEqual(expect.objectContaining({
       type: 'political_capital_resolved',
       actor: 'A',
-      payload: { cardsCommitted: 1, stakeLost: 1 },
+      payload: { cardsCommitted, stakeLost },
+    }));
+
+    const eventCount = state.events.length;
+    state = reduceV070BattleAction(state, { type: 'complete_aftermath', playerId: 'A' });
+    expect(state.battle).toBeNull();
+    expect(state.events.slice(eventCount)).toContainEqual(expect.objectContaining({
+      type: 'battle_aftermath_complete',
     }));
   });
 
