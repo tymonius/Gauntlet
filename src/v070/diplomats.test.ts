@@ -608,7 +608,8 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
   test.each([
     { cardsCommitted: 0, stakeLost: 2 },
     { cardsCommitted: 1, stakeLost: 1 },
-  ])('the Senator forfeits $stakeLost Influence through Political Capital after losing refused Ultimatum', ({ cardsCommitted, stakeLost }) => {
+    { cardsCommitted: 2, stakeLost: 0 },
+  ])('the Senator commits $cardsCommitted Hand cards to Political Capital after losing refused Ultimatum', ({ cardsCommitted, stakeLost }) => {
     let state = activeBattle(senatorPair);
     state.players.A.diplomats!.influence = 2;
 
@@ -635,14 +636,16 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
 
     const hand = [...state.players.A.zones.hand];
     const graveyard = [...state.players.A.zones.graveyard];
-    const recoveryCards = hand.slice(0, cardsCommitted);
+    expect(hand.length).toBeGreaterThan(cardsCommitted);
+    const firstRecoveryCard = hand.length - cardsCommitted;
+    const recoveryCards = hand.slice(firstRecoveryCard);
     state = reduceV070BattleAction(state, {
       type: 'resolve_political_capital',
       playerId: 'A',
       cardInstanceIds: recoveryCards,
     });
 
-    expect(state.players.A.zones.hand).toEqual(hand.slice(cardsCommitted));
+    expect(state.players.A.zones.hand).toEqual(hand.slice(0, firstRecoveryCard));
     expect(state.players.A.zones.graveyard).toEqual([...graveyard, ...recoveryCards]);
     expect(state.players.A.diplomats?.influence).toBe(cardsCommitted);
     expect(state.players.A.diplomats?.ratifiedProposals).toEqual([]);
