@@ -606,11 +606,12 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
   });
 
   test.each([
-    { cardsCommitted: 0, stakeLost: 2, overStakeAttempt: false },
-    { cardsCommitted: 1, stakeLost: 1, overStakeAttempt: false },
-    { cardsCommitted: 2, stakeLost: 0, overStakeAttempt: false },
-    { cardsCommitted: 2, stakeLost: 0, overStakeAttempt: true },
-  ])('the Senator commits $cardsCommitted Hand cards to Political Capital after losing refused Ultimatum (over-Stake attempt: $overStakeAttempt)', ({ cardsCommitted, stakeLost, overStakeAttempt }) => {
+    { cardsCommitted: 0, stakeLost: 2, invalidSubmission: 'none' },
+    { cardsCommitted: 1, stakeLost: 1, invalidSubmission: 'none' },
+    { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'none' },
+    { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'over Stake' },
+    { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'duplicate card instance' },
+  ])('the Senator commits $cardsCommitted Hand cards to Political Capital after losing refused Ultimatum (invalid submission: $invalidSubmission)', ({ cardsCommitted, stakeLost, invalidSubmission }) => {
     let state = activeBattle(senatorPair);
     state.players.A.diplomats!.influence = 2;
 
@@ -638,14 +639,20 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     const hand = [...state.players.A.zones.hand];
     const graveyard = [...state.players.A.zones.graveyard];
     expect(hand.length).toBeGreaterThan(cardsCommitted);
-    if (overStakeAttempt) {
-      const excessCards = hand.slice(-3);
+    const firstRecoveryCard = hand.length - cardsCommitted;
+    const recoveryCards = hand.slice(firstRecoveryCard);
+    expect(new Set(recoveryCards).size).toBe(cardsCommitted);
+
+    if (invalidSubmission !== 'none') {
+      const submittedCards = invalidSubmission === 'over Stake'
+        ? hand.slice(-3)
+        : [recoveryCards[0], recoveryCards[0]];
       const eventsBeforeAttempt = state.events.length;
-      expect(new Set(excessCards).size).toBe(3);
+      expect(new Set(submittedCards).size).toBe(invalidSubmission === 'over Stake' ? 3 : 1);
       expect(() => reduceV070BattleAction(state, {
         type: 'resolve_political_capital',
         playerId: 'A',
-        cardInstanceIds: excessCards,
+        cardInstanceIds: submittedCards,
       })).toThrow('Political Capital may use at most one Hand card per staked Influence.');
       expect(state.players.A.zones.hand).toEqual(hand);
       expect(state.players.A.zones.graveyard).toEqual(graveyard);
@@ -654,8 +661,6 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       expect(state.events).toHaveLength(eventsBeforeAttempt);
     }
 
-    const firstRecoveryCard = hand.length - cardsCommitted;
-    const recoveryCards = hand.slice(firstRecoveryCard);
     state = reduceV070BattleAction(state, {
       type: 'resolve_political_capital',
       playerId: 'A',
