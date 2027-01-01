@@ -1,0 +1,90 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const scenario = JSON.parse(fs.readFileSync(new URL('./scenario.json', import.meta.url)));
+const authority = JSON.parse(fs.readFileSync(path.join(root, 'packages/game-data/current-game.json')));
+const { gameplay: g } = authority;
+const e = scenario.encounter;
+const cards = new Map(g.cards.map(c => [c.id, c]));
+const territories = new Map(g.territories.map(t => [t.id, t]));
+const effect = (id, label) => cards.get(id)?.effects.find(x => x.label === label)?.text;
+assert.equal(authority.authority, 'current-game');
+assert.equal(authority.version, scenario.gameVersion, 'Re-review example for a new release');
+assert.deepEqual(g.turn.sequence, ['capture','draw','opening','movement','denouement','cleanup']);
+assert.equal(g.turn.normal_actions, 1);
+assert.equal(g.turn.draw.normal_cards, 1);
+assert.equal(g.deck_construction.hand_limit, 3);
+assert.deepEqual(g.battle.sequence, ['onset','set_gambits','form_reserves','reveal_gambits','choose_tactics','reveal_tactics','outcome','aftermath']);
+assert.equal(g.battle.normal_reserve_size, 3);
+assert.deepEqual(g.battle.commitment_order.gambits, ['attacker','defender']);
+assert.deepEqual(g.battle.commitment_order.tactics, ['attacker','defender']);
+assert.equal(g.battle.gambit_destination, 'Graveyard');
+assert.equal(g.battle.tactic_destination, 'Discard Pile');
+assert.equal(g.battle.remaining_reserve_destination, 'Discard Pile');
+assert.equal(g.battle.commitment_sources.gambit, 'Hand');
+assert.equal(g.battle.defensive_edge.includes('defender wins tied battle totals'), true);
+assert.equal(g.battle.normal_result.losing_defender, 'A losing defender retreats one Position toward their own end.');
+assert.match(g.battlefield.capture, /at most one Territory per turn/);
+assert.match(g.battlefield.capture, /on or beyond the next opposing Territory/);
+assert.match(g.battlefield.occupation, /does not itself change control/);
+assert.match(g.battlefield.victory, /or forcing the opponent to make a Last Stand/);
+assert.equal(new Set(scenario.territories).size, 6);
+assert.equal(scenario.territories.length, 6);
+assert.equal(e.captureIndex, 3);
+assert.deepEqual(scenario.illustratedPosition, {a:2,b:3});
+assert.deepEqual(e.postBattlePosition, {a:3,b:4});
+assert.equal(e.nextOpponentMovement, 'Hold');
+assert.equal(e.trainingGroundsReplacement, false);
+assert.equal(territories.get(scenario.territories[e.captureIndex]).name, 'Training Grounds');
+assert.match(territories.get(scenario.territories[e.captureIndex]).text, /may discard their Reserve and draw the same number/);
+assert.equal(scenario.openingPosition.a, 0);
+assert.equal(scenario.openingPosition.b, 5);
+for (const side of ['a','b']) {
+  const p = scenario.players[side], deck = authority.starterDecks.decks.find(d => d.id === p.starter);
+  assert.ok(deck, p.starter);
+  assert.equal(deck.leaderId, p.leader);
+  assert.equal(deck.cardCount, 30);
+  assert.equal(deck.deckbuildingValue, 60);
+  const ownTerritories = scenario.territories.slice(side === 'a' ? 0 : 3, side === 'a' ? 3 : 6).map(id => territories.get(id).name);
+  assert.deepEqual([...ownTerritories].sort(), [...deck.territories].sort());
+  assert.equal(e.hand[side].length, 3);
+  assert.equal(e.reserve[side].length, 3);
+  assert.ok(e.hand[side].includes(e.gambit[side]));
+  assert.ok(e.reserve[side].includes(e.tactic[side]));
+  const used = [...e.hand[side], e.draw[side], ...e.reserve[side]];
+  const counts = new Map();
+  for (const id of used) {
+    assert.ok(cards.has(id), id);
+    const name = cards.get(id).name;
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  for (const [name, amount] of counts) assert.ok(deck.cards.some(c => c.name === name && c.quantity >= amount), side + ' ' + name);
+  assert.equal(e.commandAtStart[side], 0);
+}
+assert.equal(e.asset, e.draw.a);
+assert.equal(effect(e.asset,'Asset'), 'After your normal Draw, you may discard this card for +2 Cards.');
+for (const side of ['a','b']) assert.equal(effect(e.gambit[side],'Gambit/Tactic'), '+1 Battle Total.');
+assert.equal(effect(e.tactic.a,'Gambit/Tactic'), 'Attacker — +1 Battle Total.');
+assert.equal(effect(e.tactic.b,'Gambit/Tactic'), 'Ignore one Disadvantage affecting you during this battle. If you have no Disadvantage, +1 Battle Total instead.');
+assert.deepEqual(e.battleModifiers, {a:[1,1],b:[1,1]});
+assert.ok(e.battleDice.a>=1 && e.battleDice.a<=6 && e.battleDice.b>=1 && e.battleDice.b<=6);
+const total = side => e.battleDice[side] + e.battleModifiers[side].reduce((a,b)=>a+b,0);
+assert.equal(total('a'),6); assert.equal(total('b'),5);
+assert.equal(e.winner, 'a');
+assert.ok(total('a')>total('b'));
+assert.equal(scenario.cues[0].start, 0);
+let next = 0;
+for (const cue of scenario.cues) {
+  assert.equal(cue.start,next); assert.ok(cue.end>cue.start); next=cue.end;
+  assert.ok(cue.caption && cue.voiceover && cue.title);
+}
+assert.equal(next,scenario.duration);
+assert.equal(g.factions.length,6);
+assert.equal(g.factions.filter(f=>f.id!=='military').length,5);
+for (const [id, asset] of Object.entries(scenario.assets)) {
+  assert.ok(fs.existsSync(path.join(root, asset)), 'Missing image: ' + asset);
+  assert.ok(id==='hero'||cards.has(id)||territories.has(id)||authority.leaders.some(l=>l.id===id), id);
+}
+console.log('First-battle scenario verified against '+authority.version+': cards, starter quantities, territories, commitment order, totals, retreat, capture, cue timing, and asset paths.');
