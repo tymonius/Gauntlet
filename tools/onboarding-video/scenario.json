@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "id": "first-battle",
+  "gameVersion": "v0.7.2",
+  "title": "Break the Enemy Line",
+  "series": "Watch · How Gauntlet works",
+  "duration": 118,
+  "resolution": [1280, 720],
+  "players": {
+    "a": {"leader": "general", "starter": "military-general-forward-doctrine", "label": "General", "color": "#c76a60"},
+    "b": {"leader": "commandant", "starter": "military-commandant-holdfast", "label": "Commandant", "color": "#91b2c8"}
+  },
+  "openingPosition": {"a": 0, "b": 5},
+  "illustratedPosition": {"a": 2, "b": 3},
+  "territories": [
+    "territory-arena-no-quarter", "territory-king-s-road", "territory-smuggler-s-pass",
+    "territory-training-grounds", "territory-high-ground", "territory-garrison"
+  ],
+  "assets": {
+    "hero": "images/artwork/site/homepage-hero-three-leaders.webp",
+    "general": "images/general.png",
+    "commandant": "images/commandant.png",
+    "territory-arena-no-quarter": "images/artwork/cards/territories/arena-no-quarter.png",
+    "territory-king-s-road": "images/artwork/cards/territories/king-s-road.png",
+    "territory-smuggler-s-pass": "images/artwork/cards/territories/smuggler-s-run.png",
+    "territory-training-grounds": "images/artwork/cards/territories/training-grounds.png",
+    "territory-high-ground": "images/artwork/cards/territories/high-ground.jpg",
+    "territory-garrison": "images/artwork/cards/territories/garrison.png",
+    "neutral-rallying-cry": "images/artwork/cards/neutral/rallying-cry.png",
+    "neutral-new-recruits": "images/artwork/cards/neutral/new-recruits.png",
+    "neutral-reserves": "images/artwork/cards/neutral/second-line.png",
+    "neutral-supplies": "images/artwork/cards/neutral/supplies.png",
+    "neutral-forced-march": "images/artwork/cards/neutral/forced-march.png",
+    "neutral-consolidation": "images/artwork/cards/neutral/consolidation.png",
+    "military-unbroken-ranks": "images/artwork/cards/military/unbroken-ranks.png",
+    "neutral-fealty": "images/artwork/cards/neutral/fealty.png",
+    "neutral-stand-ground": "images/artwork/cards/neutral/stand-ground.png",
+    "neutral-contingency-plan": "images/artwork/cards/neutral/contingency-plan.png",
+    "military-rearguard": "images/artwork/cards/military/rearguard.png"
+  },
+  "encounter": {
+    "hand": {
+      "a": ["neutral-rallying-cry", "neutral-new-recruits", "neutral-reserves"],
+      "b": ["neutral-rallying-cry", "neutral-stand-ground", "neutral-contingency-plan"]
+    },
+    "draw": {"a": "neutral-supplies", "b": "neutral-supplies"},
+    "asset": "neutral-supplies",
+    "gambit": {"a": "neutral-rallying-cry", "b": "neutral-rallying-cry"},
+    "reserve": {
+      "a": ["neutral-forced-march", "neutral-consolidation", "military-unbroken-ranks"],
+      "b": ["neutral-fealty", "neutral-reserves", "military-rearguard"]
+    },
+    "tactic": {"a": "neutral-forced-march", "b": "neutral-fealty"},
+    "trainingGroundsReplacement": false,
+    "commandAtStart": {"a": 0, "b": 0},
+    "battleDice": {"a": 4, "b": 3},
+    "battleModifiers": {"a": [1, 1], "b": [1, 1]},
+    "winner": "a",
+    "postBattlePosition": {"a": 3, "b": 4},
+    "nextOpponentMovement": "Hold",
+    "captureIndex": 3
+  },
+  "cues": [
+    {"id":"hook","start":0,"end":8,"title":"Run the Gauntlet","caption":"Two rivals. One battlefield. Every advance is a decision.","voiceover":"Gauntlet is a duel for control. Two rivals meet across a single contested battlefield, and every advance creates a decision."},
+    {"id":"goal","start":8,"end":17,"title":"Take their ground","caption":"Each player brings three Territories. Control the entire Gauntlet or win the opponent’s Last Stand.","voiceover":"Each player begins with three Territories. Fight your way across the line, take the enemy ground, and control the entire Gauntlet—or force a Last Stand and win it."},
+    {"id":"draw","start":17,"end":26,"title":"Your turn begins","caption":"On a later turn, once the rivals meet near the center: draw one card. You normally get one Action.","voiceover":"A few turns later, the rivals are closing in. The General draws a card. He can normally take one Action before or after moving."},
+    {"id":"bank","start":26,"end":34,"title":"Prepare for what comes next","caption":"Use the Action to bank Supplies. An Asset stays in play for later use.","voiceover":"He banks Supplies, an Asset that stays in play until he uses it. He is investing in his next turn instead of spending the card in battle."},
+    {"id":"advance","start":34,"end":42,"title":"Advance into the enemy","caption":"Entering your opponent’s position starts a battle. Movement stops here.","voiceover":"The General advances into the Commandant’s position. Now the movement stops and a battle begins."},
+    {"id":"gambits","start":42,"end":53,"title":"Commit a Gambit","caption":"The attacker sets an eligible card from Hand first; then the defender. Both are optional and normally face down.","voiceover":"The General can commit a card from his Hand as a Gambit, or save it for later. He commits Rallying Cry. Now the Commandant sets his own card, face down."},
+    {"id":"reserve","start":53,"end":64,"title":"A fresh set of options","caption":"Set Hands aside. Each player draws a private three-card Reserve, then both Gambits are revealed.","voiceover":"Both players set their Hands aside and draw three fresh cards into their Reserves. Only now are the two Gambits revealed. Each Rallying Cry adds one to its player's battle total."},
+    {"id":"tactics","start":64,"end":76,"title":"Choose a Tactic","caption":"Choose from the Reserve, not the Hand. The attacker chooses first; then the defender. Reveal both.","voiceover":"Training Grounds lets the defender replace his Reserve, but he keeps it. The General chooses Forced March to strengthen his attack; the Commandant answers with Fealty. Reveal both. Each adds another one to the battle total."},
+    {"id":"dice","start":76,"end":88,"title":"Decide the battle","caption":"Roll a die and add your battle modifiers. Here the General wins, six to five.","voiceover":"Now roll the dice. The General rolls four and adds two. The Commandant rolls three and adds two. Six beats five. A tied total would favor the defender here, because he controls this Territory."},
+    {"id":"aftermath","start":88,"end":99,"title":"Victory is not yet control","caption":"The defender retreats. Each player clears their battle cards: Gambit to Graveyard; Tactic and unused Reserve to Discard Pile.","voiceover":"The Commandant retreats one Territory. The General occupies the ground, but does not yet control it. Clear the battle: the Gambits go to the Graveyard; Tactics and unused Reserve cards go to the recyclable Discard Pile."},
+    {"id":"capture","start":99,"end":111,"title":"Hold the ground. Capture it.","caption":"The opponent has a turn to counterattack. He holds instead; the General captures Training Grounds at the start of his next turn.","voiceover":"The Commandant has a turn to counterattack. Instead, he chooses to regroup and hold position. At the start of the General’s next turn, he captures Training Grounds. The Territory turns to face him, and his Front Line grows."},
+    {"id":"end","start":111,"end":118,"title":"Your move.","caption":"All six factions fight over the Gauntlet. Five also have a faction-specific way to win. Try the battle yourself.","voiceover":"Every faction fights for ground, with different tools and ambitions. Now it’s your move. Try the battle for yourself."}
+  ]
+}
