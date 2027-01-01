@@ -1,10 +1,74 @@
-# Watch → Try → Play: first encounter
+# Watch → Try → Play: onboarding video development
 
 **Status: internal, version-locked visual animatic.** This is a production-development
 surface, not a new public game mode, rules authority, tutorial release, or
 replacement for the existing Start Playing page. The video is a silent draft with
 caption cues and a proposed voice-over script. It depicts selected, ordinary
 v0.7.2 procedures, not all the rules of the game.
+
+## Opening introduction — revised visual proof
+
+The initial first-battle animatic assumes too much context and uses an inaccurate
+schematic layout. It is retained below solely as a later lesson draft; it should
+not be the first thing a prospective player sees, and its visual renderer is
+superseded. Review the new `overview.json` (script and cues) and
+`render-overview.mjs` first.
+
+The 57-second opening establishes a simple mental model: two competing factions,
+a deck and six Territory cards, position versus control, movement toward the
+opponent, and the shared goal of capturing enemy ground. It introduces no card
+timing, Reserve procedure, faction subsystem, or battle arithmetic. The next
+lesson should guide a player through their first turn, before teaching battle.
+
+The proof uses the published v0.7.2 TTS save, released card sheets, Leader faces,
+supplementals, universal back, and map artwork. Sheet cells are extracted without
+redesign; the Territory cells are restored to landscape, then rotated to face
+their respective owners. The vertical six-position battlefield and functional
+workspaces are projected from the save's snap positions and vector outlines.
+The south and north starters are General / Forward Doctrine and Ambassador /
+Open Channels with their actual three Territories; all shown playable examples and
+opening discards are checked against their starter decks. The arrangement is one
+possible setup, not a prescribed ordering. The map is a presentation crop, with
+simple overhead token markers, not recorded TTS footage or a complete setup
+demonstration. Unnecessary peripheral objects and private hands are left out.
+
+From the repo root (requires locally installed sharp, @napi-rs/canvas, curl and
+FFmpeg; the script does not add dependencies to the game):
+
+```sh
+node tools/onboarding-video/render-overview.mjs --stills
+node tools/onboarding-video/render-overview.mjs --fps=24
+```
+
+The script caches official release assets under the ignored generated media
+directory, checks SHA-256 against the published asset manifest, verifies the
+game version and checks depicted starters against the save. Use
+`--cache=/path/to/cache` or `--out=/path/to/preview.mp4` as needed. No card
+faces or video binaries should be committed. Narration is scripted but not yet
+recorded. The introduction and the future Try lesson should be tested with
+newcomers before publishing either.
+
+### Proposed lesson progression
+
+1. **Watch:** what Gauntlet is and why the battlefield matters.
+2. **Try:** one ordinary turn, with a single guided decision.
+3. **Watch / Try:** encounter the opponent; learn battle in context, then how
+   occupation and capture work.
+4. **Play:** choose a starter package and enter a guided first full game; use
+   faction guides and reference rules as needed.
+
+### Production brief
+
+Use the new opening as the content and layout baseline for later animation and
+narration, not the earlier horizontal schematic. Retain the official faces,
+actual orientations and table zones. Make the narration carry the explanation,
+with minimal on-screen text, intentional camera movements, and a real tabletop
+feel; do not require new players to read all the cards during the opening.
+Before proceeding to the next chapter, verify the story and pace with Tymon.
+
+---
+
+## Earlier first-battle draft (not the introduction)
 
 ## Objective
 
@@ -114,7 +178,7 @@ art; later publication should be a deliberate release action.
 
 ## Opus / Claude Code refinement brief
 
-Checkout this branch and first read this document, the scenario, the canonical
+For later battle-lesson work only: checkout this branch and first read this document, the scenario, the canonical
 gameplay source and the Player's Guide. Review the draft from a newcomer's point
 of view. Then refine the animation into a polished tabletop gameplay video.
 
