@@ -1,0 +1,20 @@
+{
+  "title": "What is Gauntlet?",
+  "gameVersion": "v0.7.2",
+  "source": "Published v0.7.2 TTS save and release assets",
+  "viewpoint": "Overhead from the south player's seat",
+  "players": [
+    {"name":"General","faction":"Military","starter":"military-general-forward-doctrine","leader":"leaders/military-general.png","territories":[5001,5013,5020],"discard":109,"examples":[149,120,132]},
+    {"name":"Ambassador","faction":"Diplomats","starter":"diplomats-ambassador-open-channels","leader":"leaders/diplomats-ambassador.png","territories":[5004,5021,5018],"discard":147}
+  ],
+  "duration": 57,
+  "cues": [
+    {"start":0,"end":8,"kind":"hook","title":"What is Gauntlet?","caption":"A two-player tactical card-and-territory game.","voiceover":"Gauntlet is a two-player tactical card-and-territory game. You and your rival fight for control of a contested battlefield."},
+    {"start":8,"end":17,"kind":"factions","title":"Choose your side","caption":"Each faction has its own leaders, strengths and style of play.","voiceover":"Choose a faction and a leader. Military and Diplomats are just two of six factions, each with its own strengths and style of play."},
+    {"start":17,"end":26,"kind":"table","title":"Two players. One battlefield.","caption":"Each player brings a deck and three Territories.","voiceover":"Each player brings a deck and three Territories. Put the six Territory cards end to end to form the battlefield, called the Gauntlet."},
+    {"start":26,"end":36,"kind":"territories","title":"Where are you?","caption":"Your token shows your position. A Territory faces the player who controls it.","voiceover":"You begin at opposite ends. Your token shows where you are, and each Territory faces the player who controls it."},
+    {"start":36,"end":44,"kind":"move","title":"Advance toward your rival","caption":"When your tokens meet, you battle.","voiceover":"On your turns, you can advance, hold, or fall back. When your tokens meet, you battle."},
+    {"start":44,"end":51,"kind":"cards","title":"Your deck gives you options","caption":"Prepare for what comes next, outmaneuver your rival, or fight.","voiceover":"Your cards give you options, both on your turn and in battle."},
+    {"start":51,"end":57,"kind":"goal","title":"Run the Gauntlet","caption":"Win battles. Hold enemy ground. Capture the battlefield.","voiceover":"Win battles, hold enemy ground, and capture your way to the far end. Let's try your first turn."}
+  ]
+}
