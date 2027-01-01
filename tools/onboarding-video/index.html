@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gauntlet · First Battle animatic</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e0c;color:#f3eddf;font:15px system-ui, sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}canvas{display:block;max-width:100%;max-height:calc(100vh - 56px);height:auto;aspect-ratio:16/9;box-shadow:0 10px 80px #000}#controls{display:flex;align-items:center;gap:12px;width:min(1280px,100%);padding:10px 14px}button{background:#632126;color:#fff2d7;border:1px solid #a37338;padding:7px 14px;cursor:pointer}input{flex:1;accent-color:#a37338}#notice{color:#dbb883}body.render #controls{display:none}body.render canvas{max-height:none;max-width:none}
+</style></head>
+<body><canvas width="1280" height="720" id="stage" aria-label="Animated Gauntlet gameplay example"></canvas>
+<div id="controls"><button id="play" type="button">Play</button><input id="scrub" type="range" min="0" step=".1" value="0" aria-label="Playback position"><span id="time">0:00</span><span id="notice">Silent storyboard preview</span></div>
+<script type="module" src="./animatic.mjs"></script></body></html>
