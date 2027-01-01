@@ -11,6 +11,7 @@ ok('noway', b.movement_rules.tokens_cannot_pass.includes('cannot move through or
 ok('title', guide.includes('two-player tactical card-and-territory game'), 'two-player');
 ok('leaders', g.factions.length === 6 && g.factions.every(f => f.leaders.length === 2) && A.leaders.length === 12, 'six factions, two Leaders each');
 ok('side', g.deck_construction.factions_per_deck === 1 && g.deck_construction.leaders_per_deck === 1, 'one faction, one Leader');
+for (const f of g.factions) ok('side', ['f1', 'f2', 'f3'].some(k => text[k].includes(f.name.replace(/^The /, ''))), `${f.name} is called by its own name`);
 ok('three', g.deck_construction.territories_per_player === 3, 'three Territories each');
 ok('line', b.gauntlet === 'Six Territory Cards arranged in one column.', 'six in one column');
 ok('line', g.setup.territory_reveal.simultaneous === true, 'all six revealed together, as animated');

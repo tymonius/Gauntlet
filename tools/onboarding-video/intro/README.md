@@ -38,6 +38,8 @@ No dependency is added to the game's `package.json`. The video and textures stay
 
 ## Production decisions
 
+- **Script voice.** Plain, full sentences in the manner of the Player's Guide, using official faction names and rules terms
+  ("opponent", "retreat", "capture"). `validate.mjs` fails if a faction is not called by its own name.
 - **Released faces, restored detail.** Released faces are 400×560 px. Layout, text, frame and crop are untouched; inside the
   illustration window only, fine detail is added back from the original repository painting, aligned automatically
   (correlation 0.96–0.998). Nothing is redrawn.
@@ -69,5 +71,5 @@ Renderer: three.js (MIT). Cost: nothing paid.
 1. Tymon's approval of script, voice and pacing, then a test with people who have never played.
 2. The closing line promises a first turn: publish only alongside the Try lesson.
 3. Re-run `validate.mjs` and re-review on any rules version change; it stops if the version differs.
-4. The voice is synthetic. Consider a human narrator for the public version.
+4. The voice is synthetic and not yet approved by Tymon. Consider a human narrator for the public version.
 5. `docs/ASSET_PROVENANCE.md` should record the narration and score if the film is published.

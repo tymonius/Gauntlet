@@ -68,7 +68,7 @@ export async function buildWorld(engine, base) {
   const mats = {}; const fm = n => mats[n] ??= faceMat(tx[n]);
   const all = []; const geo = { p: cardGeometry(CARD_W, CARD_H), t: cardGeometry(CARD_H, CARD_W) };
   // universal back is a portrait image; on landscape Territories it lies on its side, as in the TTS sheets
-  const tb = tx['back-intelligence'].clone(); tb.center.set(.5, .5); tb.rotation = -Math.PI / 2; tb.needsUpdate = true; mats.tback = faceMat(tb);
+  const tb = tx['back-intelligence'].clone(); tb.center.set(.5, .5); tb.rotation = Math.PI / 2; /* wordmark upright for the card's owner */ tb.needsUpdate = true; mats.tback = faceMat(tb);
   const card = (face, back, land = false) => { const m = new T.Mesh((land ? geo.t : geo.p).clone(), [fm(face), land ? mats.tback : fm(back), edge]); m.geometry.userData = { rest: (land ? geo.t : geo.p).userData.rest }; m.rotation.order = 'YXZ'; m.castShadow = m.receiveShadow = true; m.userData = { w: land ? CARD_H : CARD_W, bend: 0 }; m.visible = false; scene.add(m); all.push(m); return m; };
   const U = 'back-intelligence', c = { card };
   c.T = ['arena-no-quarter', 'king-s-road', 'smuggler-s-run', 'refuge', 'supply-depot', 'command-tent'].map(n => card('terr-' + n, U, true));

@@ -3,155 +3,179 @@
   "gameVersion": "v0.7.2",
   "voice": {
     "engine": "kokoro-onnx 1.0 (local, Apache-2.0)",
-    "voice": "bm_george",
+    "voice": "am_fenrir",
     "speed": 0.95
   },
-  "note": "start times are absolute seconds on the master timeline; scene visuals in scene.js key off these line ids",
+  "note": "at/dur are seconds on the master timeline. Written in the plain voice of the Player's Guide: full sentences, real game terms, official faction names.",
   "lines": [
     {
       "id": "rivals",
-      "at": 2.4,
-      "text": "Two rivals. One battlefield.",
-      "dur": 2.5
+      "at": 1.5,
+      "text": "You start at one end of the battlefield. Your opponent starts at the other.",
+      "dur": 4.16,
+      "picture": "Lamplit table. The red token, close; focus travels down the line to the blue one."
     },
     {
       "id": "noway",
-      "at": 5.5,
-      "text": "And no way past each other.",
-      "dur": 2.06
+      "at": 6.2,
+      "text": "To get across, you have to go through them.",
+      "dur": 1.97,
+      "picture": "The tokens face each other across the centre."
     },
     {
       "id": "title",
       "at": 9.9,
-      "text": "This is Gauntlet. A two-player game of tactics, cards, and contested ground.",
-      "dur": 5.31
+      "text": "This is Gauntlet, a two-player card game about taking ground and holding it.",
+      "dur": 4.46,
+      "picture": "Key art and wordmark."
     },
     {
       "id": "side",
-      "at": 16.9,
-      "text": "First, choose your side.",
-      "dur": 1.8
+      "at": 17.0,
+      "text": "You'll play as one of six factions.",
+      "dur": 1.74,
+      "picture": "Six Leader cards, face down, in six faction colours."
     },
     {
       "id": "f1",
       "at": 19.5,
-      "text": "Soldiers, or diplomats.",
-      "dur": 2.13
+      "text": "The Military and the Diplomats.",
+      "dur": 1.62,
+      "picture": "General turns over, then the Ambassador."
     },
     {
       "id": "f2",
       "at": 22.5,
-      "text": "Financiers, or spies.",
-      "dur": 2.21
+      "text": "The Financiers and Intelligence.",
+      "dur": 1.71,
+      "picture": "Executive, then Spymaster."
     },
     {
       "id": "f3",
       "at": 25.5,
-      "text": "Mystics, or inquisitors.",
-      "phonemes": "mˈɪstɪks, ɔːɹ ɪŋkwˈɪzɪtəz.",
-      "dur": 2.23
+      "text": "The Mystics and the Inquisition.",
+      "dur": 1.56,
+      "picture": "Spirit Walker, then Grand Inquisitor."
     },
     {
       "id": "leaders",
-      "at": 28.4,
-      "text": "Six factions, each with its own Leaders, strengths, and style of play.",
-      "dur": 4.58
+      "at": 28.5,
+      "text": "Each one plays differently, and each has two Leaders to choose from.",
+      "dur": 3.71,
+      "picture": "Rise to all twelve; each faction’s second Leader slides out."
     },
     {
       "id": "three",
-      "at": 34.3,
-      "text": "Now, the battlefield. You each bring three Territories.",
-      "dur": 3.54
+      "at": 34.4,
+      "text": "You and your opponent each bring three Territories.",
+      "dur": 2.76,
+      "picture": "Three Territories dealt face down from each side."
     },
     {
       "id": "line",
-      "at": 38.7,
-      "text": "Joined end to end, they become the Gauntlet.",
-      "dur": 3.05
+      "at": 38.5,
+      "text": "Those six cards are the battlefield. It's called the Gauntlet.",
+      "dur": 3.49,
+      "picture": "The lines slide together; all six turn over at once."
     },
     {
       "id": "ends",
-      "at": 42.9,
-      "text": "You start at opposite ends. Your token marks where you stand.",
-      "dur": 3.75
+      "at": 43.2,
+      "text": "These tokens show where each of you is standing.",
+      "dur": 2.37,
+      "picture": "Red lands at the near end, blue at the far end."
     },
     {
       "id": "faces",
-      "at": 47.5,
-      "text": "And every Territory faces the player who controls it. Three for you. Three for them.",
-      "dur": 5.59
+      "at": 47.3,
+      "text": "A Territory faces the player who controls it. These three are yours, and those three are your opponent's.",
+      "dur": 6.36,
+      "picture": "From your seat, three read upright. The camera crosses to the rival’s seat and the other three do.",
+      "speed": 1.0
     },
     {
       "id": "options",
-      "at": 54.3,
-      "text": "Your cards are your options.",
-      "dur": 2.17
+      "at": 54.1,
+      "text": "On your turn, you can play cards from your hand.",
+      "dur": 2.54,
+      "picture": "A hand of three cards, the battlefield beyond."
     },
     {
       "id": "prepare",
-      "at": 57.0,
-      "text": "Prepare for what's coming.",
-      "dur": 1.86
+      "at": 57.1,
+      "text": "Some help you draw more cards.",
+      "dur": 1.66,
+      "picture": "Supplies."
     },
     {
       "id": "faster",
-      "at": 59.5,
-      "text": "Move faster than they expect.",
-      "dur": 2.34
+      "at": 59.7,
+      "text": "Some let you move farther.",
+      "dur": 1.26,
+      "picture": "Forced March."
     },
     {
       "id": "save",
-      "at": 62.4,
-      "text": "Or turn the tide of a battle.",
-      "dur": 2.35
+      "at": 62.5,
+      "text": "And some help you win battles.",
+      "dur": 1.5,
+      "picture": "Rallying Cry."
     },
     {
       "id": "choosing",
       "at": 65.3,
-      "text": "Every card you hold is a choice.",
-      "dur": 2.52
+      "text": "Most cards have more than one use.",
+      "dur": 1.88,
+      "picture": "All three again."
     },
     {
       "id": "advance",
-      "at": 68.6,
-      "text": "Then, you advance. And sooner or later, you meet.",
-      "dur": 3.43
+      "at": 69.2,
+      "text": "You take turns moving, and when you meet, you fight.",
+      "dur": 2.65,
+      "picture": "Seen from the side, the tokens close step by step and collide."
     },
     {
       "id": "battle",
-      "at": 73.2,
-      "text": "Hidden cards. A roll of the dice.",
-      "dur": 2.54
+      "at": 73.1,
+      "text": "You each play cards face down, then roll a die.",
+      "dur": 2.65,
+      "picture": "Two cards land face down and turn over; the dice roll 5 and 3."
     },
     {
       "id": "win",
-      "at": 76.6,
-      "text": "Win the battle, and your rival retreats.",
-      "dur": 2.76
+      "at": 76.5,
+      "text": "If you win, your opponent has to retreat.",
+      "dur": 2.03,
+      "picture": "The blue token retreats one Territory."
     },
     {
       "id": "hold",
-      "at": 80.0,
-      "text": "Hold that ground, and on a later turn, it becomes yours.",
-      "dur": 3.88
+      "at": 80.2,
+      "text": "If you're still there on your next turn, you capture that Territory.",
+      "dur": 3.33,
+      "picture": "The lamplight moves round as time passes. The Territory turns to face you."
     },
     {
       "id": "push",
-      "at": 84.9,
-      "text": "So push on. Territory by Territory, until the whole battlefield faces you.",
-      "dur": 5.37
+      "at": 85.5,
+      "text": "Do that to all three of your opponent's Territories, and you win the game.",
+      "dur": 3.81,
+      "picture": "Advance, retreat, turn; advance, retreat, turn."
     },
     {
       "id": "run",
       "at": 91.4,
-      "text": "That is how you run the Gauntlet.",
-      "dur": 2.34
+      "text": "That's called running the Gauntlet.",
+      "dur": 1.49,
+      "picture": "All six Territories face you."
     },
     {
       "id": "seat",
-      "at": 95.4,
-      "text": "Take your seat. Your first turn is waiting.",
-      "dur": 3.01
+      "at": 95.5,
+      "text": "Next, you'll play a turn yourself.",
+      "dur": 1.63,
+      "picture": "A fresh game from your chair; three cards are dealt. Wordmark."
     }
   ],
   "duration": 101.5,
