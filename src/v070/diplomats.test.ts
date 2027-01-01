@@ -613,6 +613,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'duplicate card instance' },
     { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'card already in Graveyard' },
     { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'opening discard in Discard Pile' },
+    { cardsCommitted: 2, stakeLost: 0, invalidSubmission: 'opponent Hand card' },
   ])('the Senator commits $cardsCommitted Hand cards to Political Capital after losing refused Ultimatum (invalid submission: $invalidSubmission)', ({ cardsCommitted, stakeLost, invalidSubmission }) => {
     let state = activeBattle(senatorPair);
     state.players.A.diplomats!.influence = 2;
@@ -645,6 +646,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     const hand = [...state.players.A.zones.hand];
     const graveyard = [...state.players.A.zones.graveyard];
     const discardPile = [...state.players.A.zones.discardPile];
+    const opponentHand = [...state.players.B.zones.hand];
     expect(hand.length).toBeGreaterThan(cardsCommitted);
     const firstRecoveryCard = hand.length - cardsCommitted;
     const recoveryCards = hand.slice(firstRecoveryCard);
@@ -659,9 +661,13 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       } else if (invalidSubmission === 'duplicate card instance') {
         submittedCards = [recoveryCards[0], recoveryCards[0]];
       } else {
-        const cardOutsideHand = invalidSubmission === 'card already in Graveyard'
-          ? graveyard[0]
-          : discardPile[0];
+        let cardsOutsideHand = discardPile;
+        if (invalidSubmission === 'card already in Graveyard') {
+          cardsOutsideHand = graveyard;
+        } else if (invalidSubmission === 'opponent Hand card') {
+          cardsOutsideHand = opponentHand;
+        }
+        const [cardOutsideHand] = cardsOutsideHand;
         expect(cardOutsideHand).toBeDefined();
         expect(hand).not.toContain(cardOutsideHand);
         submittedCards = [recoveryCards[0], cardOutsideHand];
@@ -676,6 +682,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
       expect(state.players.A.zones.hand).toEqual(hand);
       expect(state.players.A.zones.graveyard).toEqual(graveyard);
       expect(state.players.A.zones.discardPile).toEqual(discardPile);
+      expect(state.players.B.zones.hand).toEqual(opponentHand);
       expect(state.players.A.diplomats?.influence).toBe(0);
       expect(state.battleRuntime?.terms.stage).toBe('political_capital');
       expect(state.battleRuntime?.terms.politicalCapitalPending).toBe(true);
@@ -691,6 +698,7 @@ describe('v0.7.0 Diplomat Terms runtime', () => {
     expect(state.players.A.zones.hand).toEqual(hand.slice(0, firstRecoveryCard));
     expect(state.players.A.zones.graveyard).toEqual([...graveyard, ...recoveryCards]);
     expect(state.players.A.zones.discardPile).toEqual(discardPile);
+    expect(state.players.B.zones.hand).toEqual(opponentHand);
     expect(state.players.A.diplomats?.influence).toBe(cardsCommitted);
     expect(state.players.A.diplomats?.ratifiedProposals).toEqual([]);
     expect(state.battleRuntime?.terms.stage).toBe('closed');
