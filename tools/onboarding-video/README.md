@@ -6,7 +6,13 @@ replacement for the existing Start Playing page. The video is a silent draft wit
 caption cues and a proposed voice-over script. It depicts selected, ordinary
 v0.7.2 procedures, not all the rules of the game.
 
-## Opening introduction — revised visual proof
+## Opening introduction — produced film (current)
+
+The produced introduction lives in [`intro/`](intro/README.md): script, captions, 3D scene, score, validator and
+build steps. It is awaiting Tymon's review and is not published. The section below describes the animatic it
+was developed from.
+
+## Opening introduction — revised visual proof (superseded animatic)
 
 The initial first-battle animatic assumes too much context and uses an inaccurate
 schematic layout. It is retained below solely as a later lesson draft; it should

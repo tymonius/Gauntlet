@@ -1,0 +1,160 @@
+{
+  "title": "Gauntlet — Introduction",
+  "gameVersion": "v0.7.2",
+  "voice": {
+    "engine": "kokoro-onnx 1.0 (local, Apache-2.0)",
+    "voice": "bm_george",
+    "speed": 0.95
+  },
+  "note": "start times are absolute seconds on the master timeline; scene visuals in scene.js key off these line ids",
+  "lines": [
+    {
+      "id": "rivals",
+      "at": 2.4,
+      "text": "Two rivals. One battlefield.",
+      "dur": 2.5
+    },
+    {
+      "id": "noway",
+      "at": 5.5,
+      "text": "And no way past each other.",
+      "dur": 2.06
+    },
+    {
+      "id": "title",
+      "at": 9.9,
+      "text": "This is Gauntlet. A two-player game of tactics, cards, and contested ground.",
+      "dur": 5.31
+    },
+    {
+      "id": "side",
+      "at": 16.9,
+      "text": "First, choose your side.",
+      "dur": 1.8
+    },
+    {
+      "id": "f1",
+      "at": 19.5,
+      "text": "Soldiers, or diplomats.",
+      "dur": 2.13
+    },
+    {
+      "id": "f2",
+      "at": 22.5,
+      "text": "Financiers, or spies.",
+      "dur": 2.21
+    },
+    {
+      "id": "f3",
+      "at": 25.5,
+      "text": "Mystics, or inquisitors.",
+      "phonemes": "mˈɪstɪks, ɔːɹ ɪŋkwˈɪzɪtəz.",
+      "dur": 2.23
+    },
+    {
+      "id": "leaders",
+      "at": 28.4,
+      "text": "Six factions, each with its own Leaders, strengths, and style of play.",
+      "dur": 4.58
+    },
+    {
+      "id": "three",
+      "at": 34.3,
+      "text": "Now, the battlefield. You each bring three Territories.",
+      "dur": 3.54
+    },
+    {
+      "id": "line",
+      "at": 38.7,
+      "text": "Joined end to end, they become the Gauntlet.",
+      "dur": 3.05
+    },
+    {
+      "id": "ends",
+      "at": 42.9,
+      "text": "You start at opposite ends. Your token marks where you stand.",
+      "dur": 3.75
+    },
+    {
+      "id": "faces",
+      "at": 47.5,
+      "text": "And every Territory faces the player who controls it. Three for you. Three for them.",
+      "dur": 5.59
+    },
+    {
+      "id": "options",
+      "at": 54.3,
+      "text": "Your cards are your options.",
+      "dur": 2.17
+    },
+    {
+      "id": "prepare",
+      "at": 57.0,
+      "text": "Prepare for what's coming.",
+      "dur": 1.86
+    },
+    {
+      "id": "faster",
+      "at": 59.5,
+      "text": "Move faster than they expect.",
+      "dur": 2.34
+    },
+    {
+      "id": "save",
+      "at": 62.4,
+      "text": "Or turn the tide of a battle.",
+      "dur": 2.35
+    },
+    {
+      "id": "choosing",
+      "at": 65.3,
+      "text": "Every card you hold is a choice.",
+      "dur": 2.52
+    },
+    {
+      "id": "advance",
+      "at": 68.6,
+      "text": "Then, you advance. And sooner or later, you meet.",
+      "dur": 3.43
+    },
+    {
+      "id": "battle",
+      "at": 73.2,
+      "text": "Hidden cards. A roll of the dice.",
+      "dur": 2.54
+    },
+    {
+      "id": "win",
+      "at": 76.6,
+      "text": "Win the battle, and your rival retreats.",
+      "dur": 2.76
+    },
+    {
+      "id": "hold",
+      "at": 80.0,
+      "text": "Hold that ground, and on a later turn, it becomes yours.",
+      "dur": 3.88
+    },
+    {
+      "id": "push",
+      "at": 84.9,
+      "text": "So push on. Territory by Territory, until the whole battlefield faces you.",
+      "dur": 5.37
+    },
+    {
+      "id": "run",
+      "at": 91.4,
+      "text": "That is how you run the Gauntlet.",
+      "dur": 2.34
+    },
+    {
+      "id": "seat",
+      "at": 95.4,
+      "text": "Take your seat. Your first turn is waiting.",
+      "dur": 3.01
+    }
+  ],
+  "duration": 101.5,
+  "fps": 24,
+  "bpm": 80
+}
