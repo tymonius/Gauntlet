@@ -197,6 +197,10 @@ room = rev(np.stack([vo, vo]).astype(np.float32), .7, .015, 3)*.085
 act = (env > .012).astype(float); a = np.maximum.accumulate; k = int(.35*SR); act = np.convolve(np.r_[act[int(.12*SR):], np.zeros(int(.12*SR))], np.ones(k)/k, 'same'); act = np.clip(act*2.2, 0, 1); act = np.convolve(act, np.hanning(int(.3*SR))/np.hanning(int(.3*SR)).sum(), 'same')
 music *= .55/np.percentile(np.abs(music), 99.7); sfx = np.tanh(sfx*.85/np.abs(sfx).max())*.5  # soft limit so light card sounds sit nearer the token impacts
 duck = 10**(-8.5*act/20); mid = np.stack([sosfilt(butter(1, [500, 3500], 'band', fs=SR, output='sos'), m) for m in music])
+# lines that land on the score's loudest moments carry an extra dip ("dip": dB in script.json)
+for l in S['lines']:
+    if 'dip' in l:
+        t = np.arange(music.shape[1])/SR; e = np.clip((t-l['at']+.35)/.3, 0, 1)*np.clip((l['at']+l['dur']+.35-t)/.5, 0, 1); duck = duck*10**(-l['dip']*e/20)
 M = (music - .35*act*mid)*duck; X = sfx*10**(-3*act/20)
 mix = (M + X + vo + room)[:, :N]; f = np.ones(N); e = int(1.1*SR); f[-e:] = np.linspace(1, 0, e)**1.3; mix *= f
 mix = np.tanh(mix*1.05)/1.05
