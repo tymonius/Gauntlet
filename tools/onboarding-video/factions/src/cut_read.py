@@ -16,6 +16,8 @@ x, sr = sf.read(take, dtype='float32'); x = x if x.ndim == 1 else x.mean(1)
 n = int(.02*sr); quiet = np.sqrt(np.convolve(x**2, np.ones(n)/n, 'same')) < .006
 d = np.flatnonzero(np.diff(np.r_[0, quiet.astype(int), 0]))
 gaps = [((a+b)//2, b-a) for a, b in zip(d[::2], d[1::2]) if b-a > .14*sr and a > .3*sr and b < len(x)-.1*sr]
+from check_buzz import events
+buzz = events(x, sr, th=5)[0]  # bursts of a fixed tone in the recording itself
 import sherpa_onnx as so
 w = str(tts/'sherpa-onnx-whisper-base.en/base.en-')
 asr = so.OfflineRecognizer.from_whisper(encoder=w+'encoder.int8.onnx', decoder=w+'decoder.int8.onnx', tokens=w+'tokens.txt', num_threads=4)
@@ -44,4 +46,6 @@ S['duration'] = round(np.ceil((t+S['tail'])*24)/24, 4) if 'tail' in S else S['du
 print('duration', S['duration']);
 T = {l['id']: l['text'] for l in L}  # a doubtful cut can still read correctly once trimmed, so judge the finished line
 bad = [(i, h) for i, _ in bad for h in [hear(resample_poly(sf.read(out/f'{i}.wav')[0], 147, 160) if sr == 44100 else sf.read(out/f'{i}.wav')[0])] if words(h) != words(T[i])]
-if bad: print('CHECK', bad); sys.exit(1)
+if buzz: print('BUZZ in the take at', [e[:2] for e in buzz], '- record those lines again')
+if bad: print('CHECK', bad)
+if bad or buzz: sys.exit(1)

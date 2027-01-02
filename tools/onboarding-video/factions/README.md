@@ -2,7 +2,7 @@
 
 A 2:26 film introducing the six factions, each with its two Leaders, the thing it does that no other faction does, and how it wins. It uses the introduction's tabletop, renderer and orchestra (`../intro/src`), and adds the factions' released components.
 
-**Status: final cut, not published.** Script and draft 1 are approved by Tymon. Narration: ElevenLabs voice "Reis" (`ch9yoH0NqbT5hzyzYO1f`), model `eleven_v4`, opening tag `[measured, serious]`, recorded 2027-01-02 on a paid Starter plan (about 2,080 credits). One take, with the Financiers paragraph recorded a second time because the faction's name was slurred. Recordings are kept out of the repository.
+**Status: final cut, not published.** Script and draft 1 are approved by Tymon. Narration: ElevenLabs voice "Reis" (`ch9yoH0NqbT5hzyzYO1f`), model `eleven_v4`, opening tag `[measured, serious]`, recorded 2027-01-02 on a paid Starter plan (about 2,490 credits). One take, with the Financiers paragraph and the lines `int4` and `mys3` recorded again, because the take had short bursts of a buzzing tone. `cut_read.py` now stops on that fault (`src/check_buzz.py`). The picture is timed from the first take of `int4` and `mys3`, so `script.json` keeps their original lengths; the new reads are 4.31 and 3.80 s. To change only the sound, run `score.py` and then `../intro/resound.sh WORK factions`. Recordings are kept out of the repository.
 
 ## Build
 
