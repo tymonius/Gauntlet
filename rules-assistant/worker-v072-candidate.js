@@ -7,18 +7,18 @@ import {
 } from "./v072-candidate-corpus.js";
 import { persistSmartInteraction } from "../packages/rules-arbiter-runtime/rules-persistence.js";
 import { authorizeGitHubActionsQa } from "./github-actions-qa-auth.js";
-import { normalizeR13RulingStatus, shouldForceAbsentProcedureGap, shouldResolveR27CombinedInteraction } from "./r13-classification.js";
+import { normalizeR13RulingStatus, shouldForceAbsentProcedureGap, shouldResolveR27CombinedInteraction } from "../packages/rules-arbiter-runtime/r13-classification.js";
 import {
   buildGate3CAdjudicationReminder,
   hasTerseSurveillanceLanguage,
   isOccupationControlQuestion,
   shouldCarryImmediateHistory
-} from "./v071-gate3-c-remediation.js";
+} from "../packages/rules-arbiter-runtime/v071-gate3-c-remediation.js";
 import {
   applyHighRiskVerification,
   highRiskVerificationReasons,
   verifyHighRiskDraft
-} from "./v071-answer-verifier.js";
+} from "../packages/rules-arbiter-runtime/v071-answer-verifier.js";
 
 export const RULES_VERSION = V072_CANDIDATE_RULES_VERSION;
 export const BEHAVIOR_REVISION = "v072-qa-20260922-02";

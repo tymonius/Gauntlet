@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const DEPLOYED_ENTRYPOINT = "rules-assistant/admin-refinement-worker.js";
 const WORKER_RUNTIME_ROOTS = ["rules-assistant/", "packages/rules-arbiter-runtime/"];
+const SHARED_ADJUDICATION = ["r13-classification.js", "v071-gate3-c-remediation.js", "v071-answer-verifier.js"];
 const read = (path) => readFileSync(path, "utf8");
 
 function rootRuntimeImports(path) {
@@ -63,9 +64,23 @@ describe("deployed Rules Arbiter root and shared-package runtime source coverage
     expect(read("rules-assistant/worker-entry.js")).toContain('import reliableWorker from "./reliable-worker.js"');
   });
 
+  it("shares adjudication directly across both v072 Workers and forwards archived v071 imports", () => {
+    const current = rootRuntimeImports("rules-assistant/worker-v072.js");
+    const candidate = rootRuntimeImports("rules-assistant/worker-v072-candidate.js");
+    const archived = rootRuntimeImports("legacy/rules-assistant/v071/worker-v071.js");
+    for (const name of SHARED_ADJUDICATION) {
+      const implementation = `packages/rules-arbiter-runtime/${name}`;
+      const shim = `rules-assistant/${name}`;
+      expect(current).toContain(implementation);
+      expect(candidate).toContain(implementation);
+      expect(archived).toContain(shim);
+      expect(read(shim).trim()).toBe(`export * from "../${implementation}";`);
+    }
+  });
+
   it("keeps shared runtime modules independent of Worker entrypoints", () => {
     const packageRoot = "packages/rules-arbiter-runtime/";
-    for (const name of ["rules-status.js", "rules-history.js", "rules-persistence.js", "local-search.js", "rules-intelligence.js", "rules-packets.js", "rules-deterministic.js", "rules-plan-enrichment.js", "rules-openai.js"]) {
+    for (const name of [...SHARED_ADJUDICATION, "rules-status.js", "rules-history.js", "rules-persistence.js", "local-search.js", "rules-intelligence.js", "rules-packets.js", "rules-deterministic.js", "rules-plan-enrichment.js", "rules-openai.js"]) {
       const source = read(packageRoot + name);
       for (const match of source.matchAll(/^\s*(?:import|export)\s+[^;]*?\bfrom\s+["']([^"']+)["']/gm)) {
         expect(match[1]).toMatch(/^\.\/[^/]+\.js$/);

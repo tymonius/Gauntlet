@@ -12,9 +12,9 @@ function portR33Worker(source) {
     .replaceAll('../../../rules-assistant/local-search.js', '../packages/rules-arbiter-runtime/local-search.js')
     .replaceAll('../../../packages/rules-arbiter-runtime/rules-persistence.js', '../packages/rules-arbiter-runtime/rules-persistence.js')
     .replaceAll('../../../rules-assistant/github-actions-qa-auth.js', './github-actions-qa-auth.js')
-    .replaceAll('../../../rules-assistant/r13-classification.js', './r13-classification.js')
-    .replaceAll('../../../rules-assistant/v071-gate3-c-remediation.js', './v071-gate3-c-remediation.js')
-    .replaceAll('../../../rules-assistant/v071-answer-verifier.js', './v071-answer-verifier.js');
+    .replaceAll('../../../rules-assistant/r13-classification.js', '../packages/rules-arbiter-runtime/r13-classification.js')
+    .replaceAll('../../../rules-assistant/v071-gate3-c-remediation.js', '../packages/rules-arbiter-runtime/v071-gate3-c-remediation.js')
+    .replaceAll('../../../rules-assistant/v071-answer-verifier.js', '../packages/rules-arbiter-runtime/v071-answer-verifier.js');
   const exactReplacements = [
     [
 `import {
