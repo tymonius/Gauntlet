@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Gauntlet: The Six Factions — production preview</title>
+<style>body{margin:0;background:#0b0b0c}canvas{width:100vw;display:block}#ui{padding:10px 16px;display:flex;gap:12px;color:#d9c9a3}input{flex:1}</style>
+<canvas id=c></canvas><div id=ui><input id=s type=range min=0 step=.0417 value=0><span id=n></span></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import { Engine } from '../intro/src/engine.js'; import { buildWorld } from '../intro/src/world.js'; import { addFactions } from './src/components.js'; import { makeShots } from './src/shots.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 960), H = Math.round(W * 9 / 16), cv = document.getElementById('c');
+const script = await (await fetch('script.json')).json(), eng = new Engine(cv, W, H, +(Q.get('scale') || 2 / 3)), world = await buildWorld(eng, '/tex'); await addFactions(world);
+const shots = makeShots(world, script), draw = (t, n) => { const s = shots.find(s => t >= s.a - 1e-4 && t < s.b - 1e-4) || shots.at(-1); eng.frame(world, s.fn, t, { N: n || s.N, seed: Math.round(t * 24), shutter: .5 / 24 }); };
+const gl = eng.r.getContext(), buf = new Uint8Array(W * H * 4);
+window.renderRaw = async (t, url, n) => { draw(t, n); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf); const r = await fetch(url, { method: 'POST', body: buf }); await r.text(); if (!r.ok) throw Error('sink'); };
+window.cuts = shots.map(s => [s.id, s.a, s.b]); const s = document.getElementById('s'); s.max = script.duration - .05; s.oninput = () => { draw(+s.value, 2); document.getElementById('n').textContent = (+s.value).toFixed(2); };
+if (!Q.has('headless')) draw(0, 2); window.ready = true;
+</script>

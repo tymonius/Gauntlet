@@ -1,0 +1,186 @@
+{
+  "title": "Gauntlet — Introduction",
+  "gameVersion": "v0.7.2",
+  "voice": {
+    "engine": "ElevenLabs eleven_v4",
+    "voice": "Reis (ch9yoH0NqbT5hzyzYO1f)"
+  },
+  "note": "at/dur are seconds on the master timeline. Stands alone: no reference to lessons. Plain sentences, official faction, card and rules names.",
+  "lines": [
+    {
+      "id": "rivals",
+      "at": 1.4,
+      "text": "You hold one end of the battlefield. Your opponent holds the other.",
+      "dur": 4.21,
+      "picture": "Lamplit table. The red token, close; focus travels down the line to the blue one."
+    },
+    {
+      "id": "noway",
+      "at": 6.6,
+      "text": "Only one of you will make it across.",
+      "dur": 2.27,
+      "picture": "The tokens face each other across the centre."
+    },
+    {
+      "id": "title",
+      "at": 9.9,
+      "text": "This is Gauntlet, a two-player game of strategy and conquest.",
+      "dur": 4.76,
+      "picture": "Key art and wordmark.",
+      "dip": 3
+    },
+    {
+      "id": "side",
+      "at": 16.5,
+      "text": "You'll play as one of six factions.",
+      "dur": 2.41,
+      "picture": "Six Leader cards, face down, in six faction colours."
+    },
+    {
+      "id": "f1",
+      "at": 19.5,
+      "text": "The Military and the Diplomats.",
+      "dur": 1.98,
+      "picture": "General turns over, then the Ambassador."
+    },
+    {
+      "id": "f2",
+      "at": 22.5,
+      "text": "The Financiers and Intelligence.",
+      "dur": 2.25,
+      "picture": "Executive, then Spymaster."
+    },
+    {
+      "id": "f3",
+      "at": 25.5,
+      "text": "The Mystics and the Inquisition.",
+      "dur": 1.97,
+      "picture": "Spirit Walker, then Grand Inquisitor."
+    },
+    {
+      "id": "leaders",
+      "at": 28.6,
+      "text": "Each one plays differently, and each has two Leaders to choose from.",
+      "dur": 4.1,
+      "picture": "Rise to all twelve; each faction’s second Leader slides out."
+    },
+    {
+      "id": "three",
+      "at": 34.3,
+      "text": "You and your opponent each bring three Territories.",
+      "dur": 3.08,
+      "picture": "Three Territories dealt face down from each side."
+    },
+    {
+      "id": "line",
+      "at": 39.2,
+      "text": "Joined end to end, they become the Gauntlet.",
+      "dur": 3.02,
+      "picture": "The lines slide together; all six turn over at once.",
+      "dip": 4
+    },
+    {
+      "id": "ends",
+      "at": 43.0,
+      "text": "You march from one end, and your opponent from the other.",
+      "dur": 3.08,
+      "picture": "Red lands at the near end, blue at the far end."
+    },
+    {
+      "id": "faces",
+      "at": 46.9,
+      "text": "And every Territory faces the player who controls it. Three for you. Three for them.",
+      "dur": 5.41,
+      "picture": "From your seat, three read upright. The camera crosses to the rival’s seat and the other three do."
+    },
+    {
+      "id": "options",
+      "at": 54.05,
+      "text": "You'll fight with the cards in your hand.",
+      "dur": 2.03,
+      "picture": "A hand of three cards, the battlefield beyond."
+    },
+    {
+      "id": "prepare",
+      "at": 57.2,
+      "text": "Some help you draw more cards.",
+      "dur": 1.93,
+      "picture": "Supplies."
+    },
+    {
+      "id": "faster",
+      "at": 59.8,
+      "text": "Some let you move farther.",
+      "dur": 1.66,
+      "picture": "Forced March."
+    },
+    {
+      "id": "save",
+      "at": 62.4,
+      "text": "And some help you win battles.",
+      "dur": 2.04,
+      "picture": "Rallying Cry."
+    },
+    {
+      "id": "choosing",
+      "at": 64.9,
+      "text": "Most cards can be used more than one way, so choose carefully.",
+      "dur": 3.64,
+      "picture": "All three again."
+    },
+    {
+      "id": "advance",
+      "at": 69.3,
+      "text": "You take turns moving, and when you meet, you fight.",
+      "dur": 3.22,
+      "picture": "Seen from the side, the tokens close step by step and collide.",
+      "dip": 4
+    },
+    {
+      "id": "battle",
+      "at": 72.9,
+      "text": "You each commit your cards face down, and roll the dice.",
+      "dur": 3.26,
+      "picture": "Two cards land face down and turn over; the dice roll 5 and 3."
+    },
+    {
+      "id": "win",
+      "at": 76.8,
+      "text": "Win, and your opponent is driven back.",
+      "dur": 2.37,
+      "picture": "The blue token retreats one Territory."
+    },
+    {
+      "id": "hold",
+      "at": 80.2,
+      "text": "Hold that ground until your next turn, and it becomes yours.",
+      "dur": 3.49,
+      "picture": "The lamplight moves round as time passes. The Territory turns to face you."
+    },
+    {
+      "id": "push",
+      "at": 85.6,
+      "text": "Take every Territory they have, and you win the game.",
+      "dur": 3.04,
+      "picture": "Advance, retreat, turn; advance, retreat, turn."
+    },
+    {
+      "id": "run",
+      "at": 91.4,
+      "text": "That's called running the Gauntlet.",
+      "dur": 1.88,
+      "picture": "All six Territories face you.",
+      "dip": 6
+    },
+    {
+      "id": "seat",
+      "at": 95.0,
+      "text": "Take your seat. Your first turn is waiting.",
+      "dur": 2.61,
+      "picture": "A fresh game from your chair; three cards are dealt. Wordmark."
+    }
+  ],
+  "duration": 101.5,
+  "fps": 24,
+  "bpm": 80
+}

@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><title>Gauntlet introduction — production preview</title>
+<style>body{margin:0;background:#0b0b0c;color:#d9c9a3;font:14px Georgia,serif}canvas{width:100vw;display:block}#ui{padding:10px 16px;display:flex;gap:12px;align-items:center}input{flex:1}</style>
+<canvas id=c></canvas><div id=ui><button id=p>Play</button><input id=s type=range min=0 max=101.45 step=.0417 value=0><span id=n></span><audio id=a></audio></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import { Engine } from './src/engine.js'; import { buildWorld } from './src/world.js'; import { makeShots, shotAt } from './src/shots.js';
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 960), H = Math.round(W * 9 / 16), N = +(Q.get('n') || 2), cv = document.getElementById('c');
+const eng = new Engine(cv, W, H, +(Q.get('scale') || 2 / 3)), world = await buildWorld(eng, '/tex'), shots = makeShots(world);
+const draw = (t, n) => { const s = shotAt(shots, t); const seed = Math.round(t * 24);
+  if (s.N === 1) { const L = s.fn(t); eng.r.setRenderTarget(eng.dof); eng.r.render(world.title, world.tcam); eng.post(eng.dof, { sharp: 0, ...L }, seed); }
+  else eng.frame(world, s.fn, t, { N: n || s.N, seed, shutter: .5 / 24 }); };
+const gl = eng.r.getContext(), buf = new Uint8Array(W * H * 4);
+window.renderRaw = async (t, url, n) => { draw(t, n); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, buf); const r = await fetch(url, { method: 'POST', body: buf }); await r.text(); if (!r.ok) throw Error('sink'); };
+window.shots = shots.map(({ a, b, N }) => ({ a, b, N }));
+const s = document.getElementById('s'), a = document.getElementById('a'), n = document.getElementById('n'); let play = 0;
+s.oninput = () => { draw(+s.value, N); n.textContent = (+s.value).toFixed(2); a.currentTime = +s.value; };
+document.getElementById('p').onclick = () => { play ^= 1; a.src ||= '/audio/mix.wav'; if (play) { a.currentTime = +s.value; a.play(); const t0 = performance.now() - s.value * 1000, f = () => { if (!play) return; s.value = (performance.now() - t0) / 1000; draw(+s.value, N); n.textContent = (+s.value).toFixed(2); requestAnimationFrame(f); }; f(); } else a.pause(); };
+window.dbg = { eng, world, shots, shotAt }; if (!Q.has('headless')) draw(0, N); window.ready = true;
+</script>
