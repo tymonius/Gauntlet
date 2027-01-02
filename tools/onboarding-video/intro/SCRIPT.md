@@ -1,6 +1,6 @@
 # Narration script
 
-Generated from `script.json`. Rules version v0.7.2. Voice: Reis (ch9yoH0NqbT5hzyzYO1f) (ElevenLabs eleven_v4 (free-plan test take; final needs a paid plan)).
+Generated from `script.json`. Rules version v0.7.2. Voice: Reis (ch9yoH0NqbT5hzyzYO1f) (ElevenLabs eleven_v4).
 
 | Time | Narration | Picture |
 |---|---|---|

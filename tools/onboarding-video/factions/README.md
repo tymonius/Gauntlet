@@ -1,8 +1,8 @@
 # The Six Factions (onboarding film 2)
 
-A 2:28 film introducing the six factions, each with its two Leaders, the thing it does that no other faction does, and how it wins. It uses the introduction's tabletop, renderer and orchestra (`../intro/src`), and adds the factions' released components.
+A 2:26 film introducing the six factions, each with its two Leaders, the thing it does that no other faction does, and how it wins. It uses the introduction's tabletop, renderer and orchestra (`../intro/src`), and adds the factions' released components.
 
-**Status: draft.** The narration is a test read made on the ElevenLabs free plan, which does not allow commercial use. It must be recorded again on a paid plan before the film is published. Nothing here has been published.
+**Status: final cut, not published.** Script and draft 1 are approved by Tymon. Narration: ElevenLabs voice "Reis" (`ch9yoH0NqbT5hzyzYO1f`), model `eleven_v4`, opening tag `[measured, serious]`, recorded 2027-01-02 on a paid Starter plan (about 2,080 credits). One take, with the Financiers paragraph recorded a second time because the faction's name was slurred. Recordings are kept out of the repository.
 
 ## Build
 

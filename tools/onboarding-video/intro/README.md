@@ -68,14 +68,13 @@ more won battles, each followed by the next turn's Capture, in order, one Territ
 
 ## Sources and licences
 
-Art, faces, table and wordmark: this repository and its v0.7.2 release. Narration: synthetic, ElevenLabs voice "Reis" (`ch9yoH0NqbT5hzyzYO1f`), model `eleven_v4`, opening tag `[measured, serious]`. **The current take was made on the free plan, which does not allow commercial use; record it again on a paid plan before release.** Recordings are kept out of the repository.
+Art, faces, table and wordmark: this repository and its v0.7.2 release. Narration: synthetic, ElevenLabs voice "Reis" (`ch9yoH0NqbT5hzyzYO1f`), model `eleven_v4`, opening tag `[measured, serious]`. Recorded 2027-01-02 on Tymon's paid Starter plan, in one take, and cut into lines with `../factions/src/cut_read.py TAKE.wav WORK/tts WORK/vo .` (run here), which checks every word. Recordings are kept out of the repository.
 Music: original, composed in `score.py` and played with VSCO 2 Community Edition samples (CC0). Effects: synthesised, plus the same CC0 percussion.
-Renderer: three.js (MIT). Cost so far: nothing paid.
+Renderer: three.js (MIT). Paid services: the ElevenLabs Starter plan, about 1,240 credits for this film.
 
 ## Open items before any release
 
 1. Script, voice and pacing are approved by Tymon. Still to do: a test with people who have never played.
 2. The film stands alone and does not refer to the lessons, so it can be released separately.
 3. Re-run `validate.mjs` and re-review on any rules version change; it stops if the version differs.
-4. Record Reis again on a paid ElevenLabs plan, then remix with `resound.sh`.
-5. `docs/ASSET_PROVENANCE.md` should record the narration and score if the film is published.
+4. `docs/ASSET_PROVENANCE.md` should record the narration and score if the film is published.

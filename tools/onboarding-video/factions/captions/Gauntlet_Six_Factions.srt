@@ -1,150 +1,150 @@
 1
-00:00:02,200 --> 00:00:08,440
+00:00:02,200 --> 00:00:08,380
 Every game of Gauntlet begins with a choice:
 which of the six factions will you lead?
 
 2
-00:00:08,890 --> 00:00:10,911
+00:00:08,830 --> 00:00:10,761
 They all fight over the same ground,
 
 3
-00:00:10,951 --> 00:00:14,150
+00:00:10,801 --> 00:00:13,880
 and any of them can win
 by running the Gauntlet.
 
 4
-00:00:14,400 --> 00:00:19,950
+00:00:14,130 --> 00:00:19,300
 But each has its own way of fighting, and
 five of them have another way to win.
 
 5
-00:00:22,100 --> 00:00:24,750
+00:00:21,450 --> 00:00:24,130
 The Military wins by force.
 
 6
-00:00:25,000 --> 00:00:27,730
+00:00:24,380 --> 00:00:27,140
 When you win a battle, you gain Command.
 
 7
-00:00:27,880 --> 00:00:32,860
+00:00:27,290 --> 00:00:31,960
 Your Leader spends it on Orders, to
 press the attack or to hold the line.
 
 8
-00:00:33,010 --> 00:00:35,590
+00:00:32,110 --> 00:00:34,700
 One victory leads to the next.
 
 9
-00:00:38,040 --> 00:00:42,200
+00:00:37,150 --> 00:00:41,310
 The Diplomats would rather settle
 things before the fighting starts.
 
 10
-00:00:42,450 --> 00:00:46,110
+00:00:41,560 --> 00:00:45,190
 When a battle is about to
 begin, you can offer Terms.
 
 11
-00:00:46,260 --> 00:00:49,780
+00:00:45,340 --> 00:00:49,000
 Your opponent can accept
 them, or refuse and fight.
 
 12
-00:00:50,130 --> 00:00:54,800
+00:00:49,350 --> 00:00:53,690
 Ratify six different Proposals,
 and you win with a Peace Treaty.
 
 13
-00:00:57,350 --> 00:01:01,740
+00:00:56,240 --> 00:01:00,950
 While others fight for the
 battlefield, the Financiers buy it.
 
 14
-00:01:01,990 --> 00:01:04,015
+00:01:01,200 --> 00:01:03,317
 Build your Treasury, raise Capital,
 
 15
-00:01:04,055 --> 00:01:07,160
+00:01:03,357 --> 00:01:06,580
 and spend it on the Deeds
 to the Territories.
 
 16
-00:01:07,410 --> 00:01:12,680
+00:01:06,830 --> 00:01:12,050
 Own every Deed in the Gauntlet, and you
 win, no matter who controls the ground.
 
 17
-00:01:15,130 --> 00:01:17,660
+00:01:14,500 --> 00:01:17,010
 Intelligence works in secret.
 
 18
-00:01:17,910 --> 00:01:19,412
+00:01:17,260 --> 00:01:18,717
 You take on hidden Missions,
 
 19
-00:01:19,452 --> 00:01:22,820
+00:01:18,757 --> 00:01:22,040
 and the more you complete,
 the more Intel you gather.
 
 20
-00:01:23,070 --> 00:01:27,290
+00:01:22,290 --> 00:01:26,400
 Spend it to uncover your opponent's
 plans, and to disrupt them.
 
 21
-00:01:27,640 --> 00:01:32,130
+00:01:26,750 --> 00:01:31,330
 Then prepare a Special Operation,
 and win from the shadows.
 
 22
-00:01:34,580 --> 00:01:37,990
+00:01:33,780 --> 00:01:37,190
 The Mystics draw their
 power from sacrifice.
 
 23
-00:01:38,240 --> 00:01:42,830
+00:01:37,440 --> 00:01:41,980
 You choose three Rites, and each one
 you complete gives you new powers.
 
 24
-00:01:42,980 --> 00:01:47,240
+00:01:42,130 --> 00:01:46,360
 Complete all three, and you can
 begin the Ritual of Ascension.
 
 25
-00:01:47,590 --> 00:01:52,180
+00:01:46,710 --> 00:01:51,140
 Start a battle and win it while the
 Ritual holds, and you win the game.
 
 26
-00:01:54,630 --> 00:01:57,810
+00:01:53,590 --> 00:01:56,780
 The Inquisition wears its enemies down.
 
 27
-00:01:58,060 --> 00:02:01,384
+00:01:57,030 --> 00:02:00,268
 The cards your opponent commits
 to battle go to the Graveyard,
 
 28
-00:02:01,424 --> 00:02:03,230
+00:02:00,308 --> 00:02:02,080
 where they rarely return.
 
 29
-00:02:03,380 --> 00:02:08,340
+00:02:02,230 --> 00:02:06,960
 Those losses give you Conviction,
 and you spend it to Purge even more.
 
 30
-00:02:08,690 --> 00:02:12,360
+00:02:07,310 --> 00:02:10,800
 When your opponent has nothing
 left to draw, you win.
 
 31
-00:02:14,810 --> 00:02:19,160
+00:02:13,250 --> 00:02:17,550
 Each faction has two Leaders, and
 each Leader plays differently.
 
 32
-00:02:19,410 --> 00:02:23,090
+00:02:17,800 --> 00:02:21,150
 Choose the one you want to
 lead, and run the Gauntlet.
