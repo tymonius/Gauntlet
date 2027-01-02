@@ -1,116 +1,115 @@
 1
-00:00:01,400 --> 00:00:03,635
+00:00:01,400 --> 00:00:03,673
 You hold one end of the battlefield.
 
 2
-00:00:03,675 --> 00:00:06,020
+00:00:03,713 --> 00:00:06,090
 Your opponent holds the other.
 
 3
-00:00:06,600 --> 00:00:08,810
-And there is no way around them.
+00:00:06,600 --> 00:00:09,450
+Only one of you will make it across.
 
 4
-00:00:09,900 --> 00:00:14,640
-This is Gauntlet, a game of strategy
-and conquest for two players.
+00:00:09,900 --> 00:00:15,160
+This is Gauntlet, a two-player
+game of strategy and conquest.
 
 5
-00:00:16,900 --> 00:00:19,270
-Six factions take the field.
+00:00:16,500 --> 00:00:19,420
+You'll play as one of six factions.
 
 6
-00:00:19,500 --> 00:00:22,090
+00:00:19,500 --> 00:00:21,910
 The Military and the Diplomats.
 
 7
-00:00:22,500 --> 00:00:24,890
+00:00:22,500 --> 00:00:25,170
 The Financiers and Intelligence.
 
 8
-00:00:25,500 --> 00:00:28,230
+00:00:25,500 --> 00:00:27,970
 The Mystics and the Inquisition.
 
 9
-00:00:28,600 --> 00:00:32,650
-Each fights in its own way,
-behind a Leader of your choosing.
+00:00:28,600 --> 00:00:33,100
+Each one plays differently, and each
+has two Leaders to choose from.
 
 10
-00:00:34,300 --> 00:00:38,930
-Before the fighting starts, you each
-lay down three Territories in secret.
+00:00:34,300 --> 00:00:37,920
+You and your opponent each
+bring three Territories.
 
 11
-00:00:39,200 --> 00:00:42,370
-Together, those six
-Territories form the Gauntlet.
+00:00:39,200 --> 00:00:42,570
+Joined end to end, they
+become the Gauntlet.
 
 12
-00:00:43,000 --> 00:00:46,820
+00:00:43,000 --> 00:00:46,400
 You march from one end, and
 your opponent from the other.
 
 13
-00:00:46,900 --> 00:00:50,285
-Every Territory faces the
-player who controls it.
+00:00:46,900 --> 00:00:50,327
+And every Territory faces
+the player who controls it.
 
 14
-00:00:50,325 --> 00:00:54,010
-You begin with three, and
-so does your opponent.
+00:00:50,367 --> 00:00:52,780
+Three for you. Three for them.
 
 15
-00:00:54,050 --> 00:00:57,160
-You will fight with the
-cards in your hand.
+00:00:54,050 --> 00:00:56,580
+You'll fight with the cards in your hand.
 
 16
-00:00:57,200 --> 00:00:58,860
-Call for Supplies.
+00:00:57,200 --> 00:00:59,570
+Some help you draw more cards.
 
 17
-00:00:59,800 --> 00:01:01,860
-Order a Forced March.
+00:00:59,800 --> 00:01:01,780
+Some let you move farther.
 
 18
-00:01:02,400 --> 00:01:04,630
-Raise a Rallying Cry.
+00:01:02,400 --> 00:01:04,860
+And some help you win battles.
 
 19
-00:01:04,900 --> 00:01:08,480
+00:01:04,900 --> 00:01:08,980
 Most cards can be used more than
 one way, so choose carefully.
 
 20
-00:01:09,300 --> 00:01:12,720
-You advance, they advance,
-and then you meet.
+00:01:09,300 --> 00:01:12,860
+You take turns moving, and
+when you meet, you fight.
 
 21
-00:01:12,900 --> 00:01:16,450
+00:01:12,900 --> 00:01:16,590
 You each commit your cards
 face down, and roll the dice.
 
 22
-00:01:16,800 --> 00:01:19,920
+00:01:16,800 --> 00:01:19,590
 Win, and your opponent is driven back.
 
 23
-00:01:20,200 --> 00:01:24,890
+00:01:20,200 --> 00:01:24,210
 Hold that ground until your next
 turn, and it becomes yours.
 
 24
-00:01:25,600 --> 00:01:29,360
-Take every Territory they have,
-and the battlefield is yours.
+00:01:25,600 --> 00:01:29,260
+Take every Territory they
+have, and you win the game.
 
 25
-00:01:31,400 --> 00:01:34,230
-That is what it means to run the Gauntlet.
+00:01:31,400 --> 00:01:33,770
+That's called running the Gauntlet.
 
 26
-00:01:35,000 --> 00:01:39,020
-The field is set.
+00:01:35,000 --> 00:01:38,090
+Take your seat. Your
+first turn is waiting.

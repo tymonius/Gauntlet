@@ -12,7 +12,8 @@ R=https://github.com/k2-fsa/sherpa-onnx/releases/download
 [[ -d tts/sherpa-onnx-pocket-tts-int8-2026-01-26 ]] || curl -L --fail -sS "$R/tts-models/sherpa-onnx-pocket-tts-int8-2026-01-26.tar.bz2" | tar xj --no-same-owner -C tts
 [[ -d tts/sherpa-onnx-whisper-base.en ]] || curl -L --fail -sS "$R/asr-models/sherpa-onnx-whisper-base.en.tar.bz2" | tar xj --no-same-owner -C tts
 [[ -d vsco ]] || git clone --depth 1 https://github.com/sgossner/VSCO-2-CE vsco   # 3.3 GB, CC0
-python3 "$here/src/narrate.py" tts vo                                       # writes line lengths into script.json; takes vary slightly
+# recorded lines go in vo/<line id>.wav; without them an offline voice stands in (and rewrites line lengths in script.json)
+compgen -G "vo/*.wav" > /dev/null || python3 "$here/src/narrate.py" tts vo
 python3 "$here/src/score.py" vsco vo audio
 python3 "$here/src/captions.py" "$here/captions"
 node "$here/validate.mjs" --mod=cache/Mod.json

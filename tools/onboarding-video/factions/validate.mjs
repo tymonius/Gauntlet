@@ -1,0 +1,34 @@
+// Checks every rule statement and depicted component in "The Six Factions" against the canonical gameplay data
+// and the Faction Guides, and the timeline for overlaps.   usage: node factions/validate.mjs [--mod=path/to/Mod.json]
+import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict'; import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.resolve(here, '../../..'), rd = p => fs.readFileSync(path.join(root, p), 'utf8');
+const S = JSON.parse(fs.readFileSync(path.join(here, 'script.json'))), A = JSON.parse(rd('packages/game-data/current-game.json')), g = A.gameplay, shots = fs.readFileSync(path.join(here, 'src/shots.js'), 'utf8');
+const G = Object.fromEntries(['military', 'diplomats', 'financiers', 'intelligence', 'mystics', 'inquisition'].map(f => [f, rd(`packages/rules/faction-guides/${f}.md`).replace(/\*\*/g, '')])), text = Object.fromEntries(S.lines.map(l => [l.id, l.text]));
+let n = 0; const ok = (id, cond, why) => { assert.ok(id.startsWith('_') || text[id], 'missing line ' + id); assert.ok(cond, `${id}: ${why}`); n++; }, has = (id, f, ...q) => q.forEach(s => ok(id, G[f].includes(s), `${f} guide no longer says "${s}"`));
+assert.equal(A.version, S.gameVersion, 'Rules version changed: re-review the script before rendering');
+ok('open1', g.factions.length === 6, 'six factions'); ok('end1', g.factions.every(f => f.leaders.length === 2), 'two Leaders each');
+for (const f of Object.keys(G).slice(1)) ok('open3', G[f].includes('can win in either of two ways') && G[f].includes('Run the Gauntlet'), `${f} has a second way to win`);
+has('open3', 'military', 'The Military has no alternate victory condition');
+has('mil2', 'military', 'gain 1 Command', 'The first time each turn you win a battle'); has('mil3', 'military', 'lets you spend that Command on Orders', 'sustained forward pressure', 'defense, holding occupied ground', 'Onward — 1 Command · No Action · During Movement', 'move one additional Position');
+has('dip2', 'diplomats', 'Terms — No Action · During Onset', 'Terms happen before Gambits'); has('dip3', 'diplomats', 'Your opponent accepts or refuses', 'continue toward the battle'); has('dip4', 'diplomats', 'If six different Proposals are ratified, you win', 'flip it to its Treaty Article side');
+has('fin2', 'financiers', 'Place one card from your Hand face up in your Treasury', "Pay the Deed's full current cost", 'Capital Limit = Territories you control + total card value in your Treasury', 'place it beside that Territory on your side');
+has('fin3', 'financiers', 'every Territory currently in the Gauntlet, you win immediately', 'You do not need to control or occupy those Territories');
+has('int2', 'intelligence', 'place it face down near your Leader', "gain Intel equal to the card's value", 'gain Intel equal to your current Operation Progress', 'put the completed Mission in your Discard Pile');
+has('int3', 'intelligence', 'spend 1 Intel to reveal it', 'spend 2 additional Intel', "interfered Gambit returns to its owner's Hand"); has('int4', 'intelligence', 'you immediately win through Special Operation', 'Territories currently in the Gauntlet − Special Operation card value, minimum 1');
+has('mys1', 'mystics', 'Put one card from your Hand in your Graveyard'); has('mys2', 'mystics', 'exactly three different Rite cards', 'determines which Faction Features are unlocked'); has('mys3', 'mystics', 'After all three selected Rites are complete, you may begin the Ritual of Ascension', 'one Arcane card from your Hand', 'one Arcane card from your Discard Pile', 'one Arcane card from your Graveyard');
+has('mys4', 'mystics', 'you must initiate a battle while all three Ritual cards remain bound and win that battle', 'win the game immediately');
+has('inq2', 'inquisition', "opposing Tactics go to their owner's Graveyard", 'Opposing Gambits already go to the Graveyard'); has('inq3', 'inquisition', '2 Conviction if two or more entered', "put the top card of the opponent's Discard Pile in their Graveyard"); has('inq4', 'inquisition', 'both their Draw Pile and Discard Pile are empty, you win immediately');
+// depicted cards: values, traits, Mission text and printed Proposal effects
+const card = name => { const c = g.cards.find(c => c.name === name); assert.ok(c, 'no card ' + name); return c; }, cost = name => card(name).cost;
+for (const [, slug, v] of shots.match(/const TRE = .*?;/s)[0].matchAll(/'card-([\w-]+)', (\d)/g)) ok('_treasury', cost(slug.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ')) === +v, `${slug} is worth ${v}`);
+ok('_mission', cost('Spies') === 2 && card('Spies').mission, 'Spies is a Mission worth 2 Intel'); ok('_special', cost('Assassins') === 4 && card('Assassins').mission, 'Assassins costs 6 − 4 = 2 Intel as a Special Operation');
+for (const c of ['Dark Omens', "Fate's Toll", 'Grave Ward', 'Necromancy']) ok('_arcane', card(c).trait === 'Arcane', c + ' is Arcane, so it can be bound to the Ritual');
+const T = Object.fromEntries(g.territories.map(t => [t.name, t.text])); for (const t of ["Smuggler's Run", 'Supply Depot', 'Refuge']) ok('_ground', !/battle/i.test(T[t]), t + ' has no battle effect to omit'); ok('_ground', /controller is defending/.test(T.Garrison), "Garrison helps only its defending controller, who still loses 5 (+3) to 4");
+for (const l of S.lines) assert.ok(!/lesson|tutorial|next video/i.test(l.text), 'the film stands alone');
+S.lines.reduce((p, l) => { assert.ok(l.at >= p + .3, `narration overlap at ${l.id}`); return l.at + l.dur; }, 0); assert.ok(S.lines.at(-1).at + S.lines.at(-1).dur < S.duration);
+const mod = process.argv.find(a => a.startsWith('--mod='))?.slice(6);
+if (mod) { const m = JSON.parse(fs.readFileSync(mod)), at = (x, z, tag) => m.SnapPoints.some(s => Math.abs(s.Position.x - x) < .02 && Math.abs(-s.Position.z - z) < .02 && (!tag || s.Tags?.includes(tag)));
+  for (let i = 0; i < 6; i++) ok('_layout', at(0, 7.5 - 3 * i, 'gauntlet-territory') && at(3.95, 7.5 - 3 * i, 'gauntlet-deed'), 'Territory and Deed places'); for (const [x, z] of [[-1.6, -14.25], [1.6, -14.25], [18.7, 15.1], [18.7, -15.1], [7.65, 13.4], [-15.95, -2.15], [-12.4, -2.15]]) ok('_layout', at(x, z), 'released place ' + x + ',' + z);
+  const tok = {}; (function w(o) { for (const x of o) { const k = /^(\w+) Player Token/.exec(x.Nickname || ''); if (k) tok[k[1].toLowerCase()] = x.ColorDiffuse; if (x.ContainedObjects) w(x.ContainedObjects); } })(m.ObjectStates); const comp = fs.readFileSync(path.join(here, 'src/components.js'), 'utf8');
+  for (const f of Object.keys(G)) { const c = new RegExp(`${f}: \\[([^\\]]+)\\]`).exec(comp)[1].split(',').map(Number); ok('_tokens', ['r', 'g', 'b'].every((k, i) => Math.abs(tok[f][k] - c[i]) < .002), f + ' token colour'); } }
+console.log(`${n} claims and depictions verified against ${A.version}; ${S.lines.length} narration lines, no overlaps`);

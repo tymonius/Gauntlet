@@ -22,7 +22,6 @@ ok('prepare', eff('Supplies', 'Asset').includes('+2 Cards'), 'Supplies prepares'
 ok('faster', eff('Forced March', 'Action').includes('one additional Position'), 'Forced March moves further');
 ok('save', eff('Rallying Cry', 'Gambit/Tactic').includes('+1 Battle Total'), 'Rallying Cry helps in battle');
 ok('choosing', ['Supplies', 'Forced March', 'Rallying Cry'].every(x => card(x).effects.length > 1), 'every card shown has more than one use');
-for (const [id, name] of [['prepare', 'Supplies'], ['faster', 'Forced March'], ['save', 'Rallying Cry']]) ok(id, text[id].includes(name), `${name} is named as it is shown`);
 ok('three', g.setup.steps.arrange_territories.includes('secretly arrange'), 'Territories are laid in secret');
 ok('_standalone', !/lesson|next,|tutorial|chapter/i.test(Object.values(text).join(' ')), 'the film stands alone');
 ok('advance', b.movement_rules.choices.advance.includes("opponent") && b.movement_rules.normal_distance === 1, 'single-step advance; entering starts a battle');

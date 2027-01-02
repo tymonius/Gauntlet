@@ -73,24 +73,26 @@ def enhance(face, art, patch):
     return np.clip(res,0,255).astype(np.uint8), v
 
 def save(n, im): cv2.imwrite(str(out/f'{n}.jpg'), im, [cv2.IMWRITE_JPEG_QUALITY, 95])
-for n, tid in CARDS.items():
-    print(n); f = cell('Card_Manifest.json', tid); save('card-'+n, enhance(f, rd(repo/A/'neutral'/f'{n}.png'), (50,80,350,250))[0])
-for n, (tid, a) in TERR.items():
-    print(n); f = cv2.rotate(cell('Territory_Manifest.json', tid), cv2.ROTATE_90_COUNTERCLOCKWISE)
-    save('terr-'+n, enhance(f, rd(repo/A/'territories'/a), (60,70,500,160))[0])
-for n, a in LEAD.items():
-    print(n); save('leader-'+n, enhance(rd(cache/'leaders'/f'{n}.png'), rd(repo/'images'/f'{a}.png'), (50,120,350,270))[0])
-for n in ['military','diplomats','financiers','intelligence','mystics','inquisition']:
-    b = rd(cache/'backs'/f'{n}.png'); b=cv2.resize(b,None,fx=K,fy=K,interpolation=cv2.INTER_LANCZOS4).astype(np.float32); save('back-'+n, np.clip(b+.5*(b-cv2.GaussianBlur(b,(0,0),2.2)),0,255).astype(np.uint8))
-for n,f in {'tracker-command':'supplementals/trackers/military-command-tracker.png','tracker-influence':'supplementals/trackers/diplomats-influence-tracker.png','universal-reference':'supplementals/fronts/universal-reference.png','diplomats-reference':'supplementals/fronts/diplomats-reference.png','proposals':'supplementals/reverses/diplomats-proposal-de-escalation.png'}.items():
-    b = rd(cache/f); save(n, cv2.resize(b,None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4))
-t = rd(cache/'environment/campaign-map-table.png'); t=cv2.resize(t,(4096,3072),interpolation=cv2.INTER_CUBIC).astype(np.float32)
-t = np.clip(t + .8*(t-cv2.GaussianBlur(t,(0,0),4)),0,255); save('table', t.astype(np.uint8))
-# parchment grain (neutral card stock) as a seamless detail map
-d = g(rd(repo/'images/artwork/card-backgrounds/neutral-parchment-v2.png')[150:1174, 30:1054]); d = d-cv2.GaussianBlur(d,(0,0),28); d=(d-d.mean())/d.std()
-r=np.linspace(0,1,1024,np.float32); w=np.minimum(1,np.minimum(r,1-r)*8); wx,wy=np.meshgrid(w,w); W=wx*wy
-d=(d*W+np.roll(d,(512,512),(0,1))*(1-W))/np.sqrt(W**2+(1-W)**2); f=d+.75*np.roll(np.tile(cv2.resize(d,(256,256),interpolation=cv2.INTER_AREA),(4,4)),97,1)*1.6; f/=f.std(); save('grain', np.clip(128+f*27,0,255).astype(np.uint8))
-pano = rd(cache/'environment/command-tent-panorama.png'); save('pano', pano)
-import shutil
-h = cv2.imread(str(repo/'images/artwork/site/homepage-hero-three-leaders.webp'), cv2.IMREAD_UNCHANGED); cv2.imwrite(str(out/'hero.png'), h)
-w = cv2.imread(str(repo/'images/branding/Gauntlet.png'), cv2.IMREAD_UNCHANGED); w=cv2.resize(w,(1950,515),interpolation=cv2.INTER_AREA); w[...,:3]=255; cv2.imwrite(str(out/'wordmark.png'), w)
+def main():
+    for n, tid in CARDS.items():
+        print(n); f = cell('Card_Manifest.json', tid); save('card-'+n, enhance(f, rd(repo/A/'neutral'/f'{n}.png'), (50,80,350,250))[0])
+    for n, (tid, a) in TERR.items():
+        print(n); f = cv2.rotate(cell('Territory_Manifest.json', tid), cv2.ROTATE_90_COUNTERCLOCKWISE)
+        save('terr-'+n, enhance(f, rd(repo/A/'territories'/a), (60,70,500,160))[0])
+    for n, a in LEAD.items():
+        print(n); save('leader-'+n, enhance(rd(cache/'leaders'/f'{n}.png'), rd(repo/'images'/f'{a}.png'), (50,120,350,270))[0])
+    for n in ['military','diplomats','financiers','intelligence','mystics','inquisition']:
+        b = rd(cache/'backs'/f'{n}.png'); b=cv2.resize(b,None,fx=K,fy=K,interpolation=cv2.INTER_LANCZOS4).astype(np.float32); save('back-'+n, np.clip(b+.5*(b-cv2.GaussianBlur(b,(0,0),2.2)),0,255).astype(np.uint8))
+    for n,f in {'tracker-command':'supplementals/trackers/military-command-tracker.png','tracker-influence':'supplementals/trackers/diplomats-influence-tracker.png','universal-reference':'supplementals/fronts/universal-reference.png','diplomats-reference':'supplementals/fronts/diplomats-reference.png','proposals':'supplementals/reverses/diplomats-proposal-de-escalation.png'}.items():
+        b = rd(cache/f); save(n, cv2.resize(b,None,fx=2,fy=2,interpolation=cv2.INTER_LANCZOS4))
+    t = rd(cache/'environment/campaign-map-table.png'); t=cv2.resize(t,(4096,3072),interpolation=cv2.INTER_CUBIC).astype(np.float32)
+    t = np.clip(t + .8*(t-cv2.GaussianBlur(t,(0,0),4)),0,255); save('table', t.astype(np.uint8))
+    # parchment grain (neutral card stock) as a seamless detail map
+    d = g(rd(repo/'images/artwork/card-backgrounds/neutral-parchment-v2.png')[150:1174, 30:1054]); d = d-cv2.GaussianBlur(d,(0,0),28); d=(d-d.mean())/d.std()
+    r=np.linspace(0,1,1024,np.float32); w=np.minimum(1,np.minimum(r,1-r)*8); wx,wy=np.meshgrid(w,w); W=wx*wy
+    d=(d*W+np.roll(d,(512,512),(0,1))*(1-W))/np.sqrt(W**2+(1-W)**2); f=d+.75*np.roll(np.tile(cv2.resize(d,(256,256),interpolation=cv2.INTER_AREA),(4,4)),97,1)*1.6; f/=f.std(); save('grain', np.clip(128+f*27,0,255).astype(np.uint8))
+    pano = rd(cache/'environment/command-tent-panorama.png'); save('pano', pano)
+    h = cv2.imread(str(repo/'images/artwork/site/homepage-hero-three-leaders.webp'), cv2.IMREAD_UNCHANGED); cv2.imwrite(str(out/'hero.png'), h)
+    w = cv2.imread(str(repo/'images/branding/Gauntlet.png'), cv2.IMREAD_UNCHANGED); w=cv2.resize(w,(1950,515),interpolation=cv2.INTER_AREA); w[...,:3]=255; cv2.imwrite(str(out/'wordmark.png'), w)
+
+if __name__ == '__main__': main()

@@ -1,0 +1,239 @@
+{
+  "title": "Gauntlet: The Six Factions",
+  "file": "Gauntlet_Six_Factions",
+  "gameVersion": "v0.7.2",
+  "voice": {
+    "voice": "Reis",
+    "engine": "ElevenLabs eleven_v4, test read"
+  },
+  "tail": 5.6,
+  "duration": 148.25,
+  "lines": [
+    {
+      "id": "open1",
+      "gap": 2.2,
+      "text": "Every game of Gauntlet begins with a choice: which of the six factions will you lead?",
+      "dur": 5.79,
+      "at": 2.2,
+      "picture": "Six Leaders lie face down in their faction colours; lamplight travels along them.",
+      "dip": 4
+    },
+    {
+      "id": "open2",
+      "gap": 0.9,
+      "text": "They all fight over the same ground, and any of them can win by running the Gauntlet.",
+      "dur": 4.81,
+      "at": 8.89,
+      "picture": "The Gauntlet, end to end, with a token at each end.",
+      "dip": 4
+    },
+    {
+      "id": "open3",
+      "gap": 0.7,
+      "text": "But each has its own way of fighting, and five of them have another way to win.",
+      "dur": 5.1,
+      "at": 14.4,
+      "picture": "The six Leaders turn over; five lift toward the light."
+    },
+    {
+      "id": "mil1",
+      "gap": 2.6,
+      "text": "The Military wins by force.",
+      "dur": 2.2,
+      "at": 22.1,
+      "picture": "General and Commandant."
+    },
+    {
+      "id": "mil2",
+      "gap": 0.7,
+      "text": "When you win a battle, you gain Command.",
+      "dur": 2.28,
+      "at": 25.0,
+      "picture": "The opponent is driven back; the General slides up to show 1 Command."
+    },
+    {
+      "id": "mil3",
+      "gap": 0.6,
+      "text": "Your Leader spends it on Orders, to press the attack or to hold the line.",
+      "dur": 4.53,
+      "at": 27.88,
+      "picture": "The Command is spent and the token marches on."
+    },
+    {
+      "id": "mil4",
+      "gap": 0.6,
+      "text": "One victory leads to the next.",
+      "dur": 2.13,
+      "at": 33.01,
+      "picture": "A second battle is won, closer to the far end."
+    },
+    {
+      "id": "dip1",
+      "gap": 2.9,
+      "text": "The Diplomats would rather settle things before the fighting starts.",
+      "dur": 3.71,
+      "at": 38.04,
+      "picture": "Ambassador and Senator."
+    },
+    {
+      "id": "dip2",
+      "gap": 0.7,
+      "text": "When a battle is about to begin, you can offer Terms.",
+      "dur": 3.21,
+      "at": 42.45,
+      "picture": "Two tokens meet; the De-escalation Proposal is laid beside them."
+    },
+    {
+      "id": "dip3",
+      "gap": 0.6,
+      "text": "Your opponent can accept them, or refuse and fight.",
+      "dur": 3.07,
+      "at": 46.26,
+      "picture": "Accepted: both step back. Refused: the dice fall."
+    },
+    {
+      "id": "dip4",
+      "gap": 0.8,
+      "text": "Ratify six different Proposals, and you win with a Peace Treaty.",
+      "dur": 4.22,
+      "at": 50.13,
+      "picture": "Six Proposals turn over to their Ratified sides."
+    },
+    {
+      "id": "fin1",
+      "gap": 3.0,
+      "text": "While others fight for the battlefield, the Financiers buy it.",
+      "dur": 3.94,
+      "at": 57.35,
+      "picture": "Banker and Executive."
+    },
+    {
+      "id": "fin2",
+      "gap": 0.7,
+      "text": "Build your Treasury, raise Capital, and spend it on the Deeds to the Territories.",
+      "dur": 4.72,
+      "at": 61.99,
+      "picture": "Three cards enter the Treasury and the Capital Limit rises; Deeds land beside Territories."
+    },
+    {
+      "id": "fin3",
+      "gap": 0.7,
+      "text": "Own every Deed in the Gauntlet, and you win, no matter who controls the ground.",
+      "dur": 4.82,
+      "at": 67.41,
+      "picture": "Deeds reach the far end, beside Territories that still face the opponent."
+    },
+    {
+      "id": "int1",
+      "gap": 2.9,
+      "text": "Intelligence works in secret.",
+      "dur": 2.08,
+      "at": 75.13,
+      "picture": "Ranger and Spymaster."
+    },
+    {
+      "id": "int2",
+      "gap": 0.7,
+      "text": "You take on hidden Missions, and the more you complete, the more Intel you gather.",
+      "dur": 4.46,
+      "at": 77.91,
+      "picture": "A face-down Mission is completed: Operation Progress and Intel rise."
+    },
+    {
+      "id": "int3",
+      "gap": 0.7,
+      "text": "Spend it to uncover your opponent's plans, and to disrupt them.",
+      "dur": 3.77,
+      "at": 83.07,
+      "picture": "The opponent's hidden Gambit is turned over, then sent back."
+    },
+    {
+      "id": "int4",
+      "gap": 0.8,
+      "text": "Then prepare a Special Operation, and win from the shadows.",
+      "dur": 4.04,
+      "at": 87.64,
+      "picture": "A Special Operation waits in the dark, then is revealed."
+    },
+    {
+      "id": "mys1",
+      "gap": 2.9,
+      "text": "The Mystics draw their power from sacrifice.",
+      "dur": 2.96,
+      "at": 94.58,
+      "picture": "Alchemist and Spirit Walker; a card goes to the Graveyard."
+    },
+    {
+      "id": "mys2",
+      "gap": 0.7,
+      "text": "You choose three Rites, and each one you complete gives you new powers.",
+      "dur": 4.14,
+      "at": 98.24,
+      "picture": "Three of the six Rites are chosen; the first turns over, Completed."
+    },
+    {
+      "id": "mys3",
+      "gap": 0.6,
+      "text": "Complete all three, and you can begin the Ritual of Ascension.",
+      "dur": 3.81,
+      "at": 102.98,
+      "picture": "All three are complete; the Ritual of Ascension is laid over three Arcane cards."
+    },
+    {
+      "id": "mys4",
+      "gap": 0.8,
+      "text": "Start a battle and win it while the Ritual holds, and you win the game.",
+      "dur": 4.14,
+      "at": 107.59,
+      "picture": "The Mystics token attacks; the dice fall, and it wins."
+    },
+    {
+      "id": "inq1",
+      "gap": 2.9,
+      "text": "The Inquisition wears its enemies down.",
+      "dur": 2.73,
+      "at": 114.63,
+      "picture": "Grand Inquisitor and Witch Hunter."
+    },
+    {
+      "id": "inq2",
+      "gap": 0.7,
+      "text": "The cards your opponent commits to battle go to the Graveyard, where they rarely return.",
+      "dur": 4.72,
+      "at": 118.06,
+      "picture": "The opponent's Gambit and Tactic are turned over, then land in their Graveyard."
+    },
+    {
+      "id": "inq3",
+      "gap": 0.6,
+      "text": "Those losses give you Conviction, and you spend it to Purge even more.",
+      "dur": 4.51,
+      "at": 123.38,
+      "picture": "2 Conviction, one spent: the top of the Discard Pile is Purged."
+    },
+    {
+      "id": "inq4",
+      "gap": 0.8,
+      "text": "When your opponent has nothing left to draw, you win.",
+      "dur": 3.22,
+      "at": 128.69,
+      "picture": "The last cards leave the Draw Pile; the Graveyard stands tall."
+    },
+    {
+      "id": "end1",
+      "gap": 2.9,
+      "text": "Each faction has two Leaders, and each Leader plays differently.",
+      "dur": 3.9,
+      "at": 134.81,
+      "picture": "All twelve Leaders."
+    },
+    {
+      "id": "end2",
+      "gap": 0.7,
+      "text": "Choose the one you want to lead, and run the Gauntlet.",
+      "dur": 3.23,
+      "at": 139.41,
+      "picture": "One is carried to a player's seat, before the whole Gauntlet."
+    }
+  ]
+}
